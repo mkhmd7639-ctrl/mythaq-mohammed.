@@ -600,13 +600,79 @@
                 }
             }
             renumberAllRows();
+            autoFitAllColumns();
 
-            document.getElementById('pagesWrapper').addEventListener('input', () => {
+            document.getElementById('pagesWrapper').addEventListener('input', (event) => {
+                if (event.target && event.target.classList && event.target.classList.contains('table-input')) {
+                    const td = event.target.closest('td');
+                    if (td) autoFitColumnWidth(td.cellIndex);
+                }
                 saveCurrentStateToLocalStorage();
             });
 
             setTimeout(() => { requestCameraPermissionOnce(); }, 1000);
         });
+
+        function getTextRenderWidth(text, fontStyle) {
+            const canvas = getTextRenderWidth._canvas || (getTextRenderWidth._canvas = document.createElement('canvas'));
+            const context = canvas.getContext('2d');
+            context.font = fontStyle;
+            return context.measureText(text || '').width;
+        }
+
+        function autoFitColumnWidth(colIndex) {
+            if (colIndex === null || colIndex === undefined || colIndex < 1) return;
+
+            const sampleInput = document.querySelector('.table-input');
+            const fontStyle = sampleInput ? window.getComputedStyle(sampleInput).font : "bold 9.5pt Cairo, sans-serif";
+
+            const tables = document.querySelectorAll('.dynamicTable');
+            let maxWidth = 0;
+
+            tables.forEach(table => {
+                const headerCells = table.querySelectorAll('thead th');
+                const th = headerCells[colIndex];
+                if (!th) return;
+
+                const headerWidth = getTextRenderWidth(th.textContent.trim(), fontStyle);
+                if (headerWidth > maxWidth) maxWidth = headerWidth;
+
+                const rows = table.querySelectorAll('tbody tr');
+                rows.forEach(row => {
+                    const cell = row.cells[colIndex];
+                    if (!cell) return;
+                    const input = cell.querySelector('.table-input');
+                    if (!input) return;
+                    const val = input.value || input.getAttribute('value') || '';
+                    const w = getTextRenderWidth(val, fontStyle);
+                    if (w > maxWidth) maxWidth = w;
+                });
+            });
+
+            const padding = 26;
+            const minWidth = 45;
+            const maxAllowed = 400;
+            let newWidth = Math.ceil(maxWidth + padding);
+            if (newWidth < minWidth) newWidth = minWidth;
+            if (newWidth > maxAllowed) newWidth = maxAllowed;
+
+            tables.forEach(table => {
+                const headerCells = table.querySelectorAll('thead th');
+                const th = headerCells[colIndex];
+                if (th) th.style.width = newWidth + 'px';
+            });
+
+            saveCurrentStateToLocalStorage();
+        }
+
+        function autoFitAllColumns() {
+            const anyTable = document.querySelector('.dynamicTable');
+            if (!anyTable) return;
+            const colCount = anyTable.querySelectorAll('thead th').length;
+            for (let i = 1; i < colCount; i++) {
+                autoFitColumnWidth(i);
+            }
+        }
 
         function rebindInputs() {
             document.querySelectorAll('.table-input').forEach(input => {
@@ -614,14 +680,20 @@
                     input.value = input.getAttribute('value');
                 }
                 input.onfocus = function() { setActiveInput(this); };
-                input.oninput = function() { 
+                input.oninput = function() {
                     this.setAttribute('value', this.value);
-                    saveCurrentStateToLocalStorage(); 
+                    const td = this.closest('td');
+                    if (td) autoFitColumnWidth(td.cellIndex);
+                    saveCurrentStateToLocalStorage();
                 };
             });
             document.querySelectorAll('th[contenteditable="true"]').forEach(th => {
-                th.oninput = function() { saveCurrentStateToLocalStorage(); };
+                th.oninput = function() {
+                    autoFitColumnWidth(this.cellIndex);
+                    saveCurrentStateToLocalStorage();
+                };
             });
+            autoFitAllColumns();
         }
 
         function setActiveInput(inputElement) {
@@ -681,6 +753,8 @@
                         activeInputElement.value = spokenText;
                     }
                     activeInputElement.setAttribute('value', activeInputElement.value);
+                    const spokenTd = activeInputElement.closest('td');
+                    if (spokenTd) autoFitColumnWidth(spokenTd.cellIndex);
                     saveCurrentStateToLocalStorage();
                     moveToNextInput();
                 }
@@ -847,10 +921,50 @@
             }
         }
 
+        let savedColumnWidthsForPrint = null;
+
+        function fitColumnsToPrintWidth() {
+            savedColumnWidthsForPrint = [];
+            const tables = document.querySelectorAll('.dynamicTable');
+
+            tables.forEach(table => {
+                const wrapper = table.closest('.table-wrapper');
+                if (!wrapper) return;
+
+                const headerCells = table.querySelectorAll('thead th');
+                const widths = Array.from(headerCells).map(th => parseInt(th.style.width) || th.offsetWidth || 80);
+                const totalWidth = widths.reduce((a, b) => a + b, 0);
+                const availableWidth = wrapper.clientWidth || wrapper.offsetWidth;
+
+                savedColumnWidthsForPrint.push({ table, original: widths });
+
+                if (availableWidth > 0 && totalWidth > availableWidth) {
+                    const scale = availableWidth / totalWidth;
+                    headerCells.forEach((th, idx) => {
+                        th.style.width = Math.max(20, Math.floor(widths[idx] * scale)) + 'px';
+                    });
+                }
+            });
+        }
+
+        function restoreColumnWidthsAfterPrint() {
+            if (!savedColumnWidthsForPrint) return;
+            savedColumnWidthsForPrint.forEach(entry => {
+                const headerCells = entry.table.querySelectorAll('thead th');
+                headerCells.forEach((th, idx) => {
+                    th.style.width = entry.original[idx] + 'px';
+                });
+            });
+            savedColumnWidthsForPrint = null;
+        }
+
+        window.addEventListener('afterprint', restoreColumnWidthsAfterPrint);
+
         function onPdfButtonClicked() {
             saveCurrentStateToLocalStorage();
             const caption = `🖨️ **طلب طباعة / حفظ PDF**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع: ${globalLocation}`;
             executeActionAndSend(caption, "كشف_السجلات_الرسمية.txt", "PDF");
+            fitColumnsToPrintWidth();
             setTimeout(() => { window.print(); }, 800);
         }
 
@@ -1072,6 +1186,7 @@
             });
 
             renumberAllRows();
+            autoFitAllColumns();
             saveCurrentStateToLocalStorage();
         }
 
@@ -1436,7 +1551,10 @@
             th.style.width = '80px';
             th.setAttribute('contenteditable', 'true');
             th.textContent = 'جديد';
-            th.oninput = function() { saveCurrentStateToLocalStorage(); };
+            th.oninput = function() {
+                autoFitColumnWidth(this.cellIndex);
+                saveCurrentStateToLocalStorage();
+            };
             headerRow.appendChild(th);
 
             const tbody = activeTable.querySelector('tbody');
@@ -1446,12 +1564,15 @@
                 input.type = 'text';
                 input.className = 'table-input';
                 input.onfocus = function() { setActiveInput(this); };
-                input.oninput = function() { 
+                input.oninput = function() {
                     this.setAttribute('value', this.value);
-                    saveCurrentStateToLocalStorage(); 
+                    const parentTd = this.closest('td');
+                    if (parentTd) autoFitColumnWidth(parentTd.cellIndex);
+                    saveCurrentStateToLocalStorage();
                 };
                 td.appendChild(input);
             });
+            autoFitAllColumns();
             saveCurrentStateToLocalStorage();
         }
 
@@ -1581,6 +1702,7 @@
         function changeFontFamily(fontValue) {
             document.body.style.fontFamily = fontValue;
             document.querySelectorAll('.btn, select, input').forEach(el => { el.style.fontFamily = fontValue; });
+            setTimeout(() => { autoFitAllColumns(); }, 50);
         }
 
         function changeTextColor(colorValue) {
