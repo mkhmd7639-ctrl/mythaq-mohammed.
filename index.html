@@ -236,6 +236,7 @@
             font-weight: bold;
             text-align: right;
             direction: rtl;
+            unicode-bidi: plaintext;
             padding: 0 4px;
         }
 
@@ -1545,6 +1546,35 @@
             wrapper.appendChild(newPage);
             renumberAllRows();
             rebindInputs();
+            saveCurrentStateToLocalStorage();
+        }
+
+        function adjustActiveColWidth(delta) {
+            let colIndex = null;
+
+            if (activeInputElement) {
+                const td = activeInputElement.closest('td');
+                if (td) colIndex = td.cellIndex;
+            }
+            if (colIndex === null && activeTable) {
+                colIndex = 1;
+            }
+            if (colIndex === null) colIndex = 1;
+
+            const tables = document.querySelectorAll('.dynamicTable');
+            let newWidth = null;
+
+            tables.forEach(table => {
+                const th = table.querySelectorAll('thead th')[colIndex];
+                if (!th) return;
+                if (newWidth === null) {
+                    const currentWidth = parseInt(th.style.width) || th.offsetWidth || 100;
+                    newWidth = currentWidth + delta;
+                    if (newWidth < 30) newWidth = 30;
+                }
+                th.style.width = newWidth + 'px';
+            });
+
             saveCurrentStateToLocalStorage();
         }
 
