@@ -375,6 +375,7 @@
         </div>
 
         <button class="btn btn-teal" onclick="openBulkImportModal()" title="إدخال قائمة طويلة من الأسماء دفعة واحدة وتوزيعها تلقائياً على الصفوف والصفحات">📥 إدخال جماعي للأسماء</button>
+        <button class="btn" style="background:#ad1457;color:#fff;" onclick="openSmartRecordModal()" title="الصق بيانات شخص واحد (كل حقل بسطر) وسيوزعها تلقائياً كل قيمة بعمودها المناسب، وينشئ عموداً جديداً تلقائياً عند الحاجة">🧠 لصق ذكي</button>
         <button class="btn btn-indigo" onclick="openPdfModal()" title="رفع ملف PDF واستخراج نصوصه وأسمائه لتعبئتها في الجدول وتعديلها">📂 استخراج من PDF</button>
         <button class="btn btn-save" onclick="onArchiveButtonClicked()" title="حفظ النسخة في الأرشيف المركزي">💾 حفظ في الأرشيف</button>
         <button class="btn btn-archive" onclick="openArchiveModal()">📁 حافظة الأعمال (الأرشيف)</button>
@@ -452,6 +453,34 @@
             <textarea id="bulkNamesTextarea" rows="12" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-family:inherit;font-size:10pt;resize:vertical;" placeholder="انسخ والصق القائمة هنا..."></textarea>
             <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
                 <button class="btn btn-teal" onclick="processBulkImport()" style="padding:8px 20px;font-size:10pt;">🚀 توزيع وإدراج في الجدول</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="smartRecordModal" class="custom-modal">
+        <div class="modal-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #ad1457;padding-bottom:10px;margin-bottom:15px;gap:10px;">
+                <h3 style="margin:0;color:#ad1457;">🧠 لصق بيانات ذكي (سجل كامل)</h3>
+                <button class="btn btn-red" onclick="closeSmartRecordModal()">✖ إغلاق</button>
+            </div>
+            <p style="font-size:9pt;color:#555;margin-top:0;line-height:1.6;">
+                الصق بيانات شخص واحد هنا، كل حقل بسطر مستقل (مثل: الاسم/ ... ، رقم الهوية/ ...). البرنامج يتعرف على كل حقل ويضع قيمته تلقائياً في العمود المناسب في أول صف فارغ، وينشئ عموداً جديداً تلقائياً إذا لم يكن موجوداً في الجدول.
+            </p>
+            <textarea id="smartRecordTextarea" rows="14" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-family:inherit;font-size:10pt;resize:vertical;direction:rtl;" placeholder="الاسم/اسامه ناصر مطنوش راوح الشيبي
+اللقب/الشيبي
+تاريخ الميلاد/18-3-2022
+رقم الهويه/609304551417
+نوع الهويه/الكترونيه
+المحافظة/لحج
+المديرية/المسيمير
+فصيلة الدم/+o
+اسم الام/عزيزه علي قايد علي الوهيبي
+عمر الام/40
+المؤهل الدراسي/اساسي
+الحالة الاجتماعية/متزوج
+رقم الجوال/737697422"></textarea>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+                <button class="btn btn-indigo" onclick="processSmartRecordPaste()" style="padding:8px 20px;font-size:10pt;">⚡ توزيع تلقائي الآن</button>
             </div>
         </div>
     </div>
@@ -1367,6 +1396,205 @@
             renumberAllRows();
             rebindInputs();
             saveCurrentStateToLocalStorage();
+        }
+
+        const FIELD_DEFINITIONS = [
+            { key: 'name', label: 'الاسم الرباعي', aliases: ['الاسم الرباعي', 'الاسم الرباعى', 'الاسم الكامل', 'الاسم'] },
+            { key: 'nickname', label: 'اللقب', aliases: ['اللقب'] },
+            { key: 'birth', label: 'تاريخ الميلاد', aliases: ['تاريخ الميلاد', 'تاريخ ميلاد', 'الميلاد'] },
+            { key: 'id_number', label: 'رقم الهوية', aliases: ['رقم الهويه', 'رقم الهوية', 'رقم البطاقه', 'رقم البطاقة'] },
+            { key: 'id_type', label: 'نوع الهوية', aliases: ['نوع الهويه', 'نوع الهوية', 'نوع البطاقه', 'نوع البطاقة'] },
+            { key: 'governorate', label: 'المحافظة', aliases: ['المحافظة', 'المحافظه'] },
+            { key: 'district', label: 'المديرية', aliases: ['المديريه', 'المديرية', 'المدريه'] },
+            { key: 'blood_type', label: 'فصيلة الدم', aliases: ['فصيلة الدم', 'فصيله الدم'] },
+            { key: 'mother_name', label: 'اسم الأم', aliases: ['اسم الام', 'اسم الأم'] },
+            { key: 'mother_age', label: 'عمر الأم', aliases: ['عمر الام', 'عمرالام', 'عمر الأم'] },
+            { key: 'education', label: 'المؤهل الدراسي', aliases: ['المؤهل الدراسي', 'الموهل الدراسي', 'المؤهل الدراسى'] },
+            { key: 'marital_status', label: 'الحالة الاجتماعية', aliases: ['الحالة الاجتماعية', 'الحاله الاجتماعيه'] },
+            { key: 'phone', label: 'رقم الجوال', aliases: ['رقم الجوال', 'رقم الاتصال', 'رقم الهاتف', 'رقم جوال'] },
+            { key: 'status', label: 'الحالة', aliases: ['الحالة', 'الحاله'] }
+        ];
+
+        function escapeRegexSpecialChars(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function parseSmartRecordText(text) {
+            const allAliasEntries = [];
+            FIELD_DEFINITIONS.forEach(def => {
+                def.aliases.forEach(alias => {
+                    allAliasEntries.push({ key: def.key, alias });
+                });
+            });
+            allAliasEntries.sort((a, b) => b.alias.length - a.alias.length);
+
+            const pattern = allAliasEntries.map(e => escapeRegexSpecialChars(e.alias)).join('|');
+            const re = new RegExp(pattern, 'g');
+
+            const matches = [];
+            let m;
+            while ((m = re.exec(text)) !== null) {
+                const found = allAliasEntries.find(e => e.alias === m[0]);
+                if (found) matches.push({ start: m.index, end: m.index + m[0].length, key: found.key });
+                if (re.lastIndex === m.index) re.lastIndex++;
+            }
+
+            matches.sort((a, b) => a.start - b.start);
+
+            const result = {};
+            for (let i = 0; i < matches.length; i++) {
+                const valueStart = matches[i].end;
+                const valueEnd = (i + 1 < matches.length) ? matches[i + 1].start : text.length;
+                let raw = text.slice(valueStart, valueEnd);
+                raw = raw.replace(/^[\s\/:：\-]+/, '').replace(/[\s\/:：\-]+$/, '').trim();
+                if (raw !== "" && !(matches[i].key in result)) {
+                    result[matches[i].key] = raw;
+                }
+            }
+            return result;
+        }
+
+        function findColumnIndexForField(table, def) {
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => normalizeArabic(th.textContent));
+            const normAliases = def.aliases.map(a => normalizeArabic(a));
+            for (let i = 1; i < headers.length; i++) {
+                const h = headers[i];
+                if (!h) continue;
+                for (const na of normAliases) {
+                    if (na && (h.includes(na) || na.includes(h))) {
+                        return i;
+                    }
+                }
+            }
+            return -1;
+        }
+
+        function addFieldColumnToAllTables(label) {
+            const tables = document.querySelectorAll('.dynamicTable');
+            tables.forEach(table => {
+                const headerRow = table.querySelector('thead tr');
+                const th = document.createElement('th');
+                th.style.width = '90px';
+                th.setAttribute('contenteditable', 'true');
+                th.textContent = label;
+                th.oninput = function() {
+                    autoFitColumnWidth(this.cellIndex);
+                    saveCurrentStateToLocalStorage();
+                };
+                headerRow.appendChild(th);
+
+                const tbody = table.querySelector('tbody');
+                Array.from(tbody.rows).forEach(row => {
+                    const td = row.insertCell();
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'table-input';
+                    input.onfocus = function() { setActiveInput(this); };
+                    input.oninput = function() {
+                        this.setAttribute('value', this.value);
+                        const parentTd = this.closest('td');
+                        if (parentTd) autoFitColumnWidth(parentTd.cellIndex);
+                        saveCurrentStateToLocalStorage();
+                    };
+                    td.appendChild(input);
+                });
+            });
+
+            const anyTable = document.querySelector('.dynamicTable');
+            return anyTable.querySelectorAll('thead th').length - 1;
+        }
+
+        function findEmptyRowInTable(table) {
+            const rows = table.querySelectorAll('tbody tr');
+            for (const row of rows) {
+                const inputs = row.querySelectorAll('.table-input');
+                const allEmpty = Array.from(inputs).every(inp => !(inp.value || inp.getAttribute('value') || '').trim());
+                if (allEmpty) return row;
+            }
+            return null;
+        }
+
+        function createNewRowInTable(table) {
+            const tbody = table.querySelector('tbody');
+            const newRow = tbody.insertRow();
+            newRow.setAttribute('onclick', 'selectRow(this,event)');
+            const cellM = newRow.insertCell();
+            cellM.textContent = '-';
+            const colCount = table.querySelectorAll('thead th').length - 1;
+            for (let c = 0; c < colCount; c++) {
+                const cell = newRow.insertCell();
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'table-input';
+                input.onfocus = function() { setActiveInput(this); };
+                input.oninput = function() {
+                    this.setAttribute('value', this.value);
+                    const parentTd = this.closest('td');
+                    if (parentTd) autoFitColumnWidth(parentTd.cellIndex);
+                    saveCurrentStateToLocalStorage();
+                };
+                cell.appendChild(input);
+            }
+            return newRow;
+        }
+
+        function openSmartRecordModal() {
+            document.getElementById('smartRecordTextarea').value = '';
+            document.getElementById('smartRecordModal').style.display = 'flex';
+        }
+
+        function closeSmartRecordModal() {
+            document.getElementById('smartRecordModal').style.display = 'none';
+        }
+
+        function processSmartRecordPaste() {
+            const textarea = document.getElementById('smartRecordTextarea');
+            const rawText = textarea.value;
+            if (!rawText || !rawText.trim()) return;
+
+            if (!activeTable) {
+                const firstSheet = document.querySelector('.sheet-container');
+                if (firstSheet) activeTable = firstSheet.querySelector('table');
+            }
+            if (!activeTable) return;
+
+            const parsed = parseSmartRecordText(rawText);
+            const keys = Object.keys(parsed);
+            if (keys.length === 0) {
+                alert('لم يتم التعرف على أي بيانات في النص الملصق. تأكد من كتابة اسم الحقل قبل القيمة.');
+                return;
+            }
+
+            let targetRow = findEmptyRowInTable(activeTable);
+            if (!targetRow) {
+                targetRow = createNewRowInTable(activeTable);
+            }
+
+            keys.forEach(key => {
+                const def = FIELD_DEFINITIONS.find(d => d.key === key);
+                if (!def) return;
+                const value = parsed[key];
+
+                let colIndex = findColumnIndexForField(activeTable, def);
+                if (colIndex === -1) {
+                    colIndex = addFieldColumnToAllTables(def.label);
+                }
+
+                const cell = targetRow.cells[colIndex];
+                if (cell) {
+                    const input = cell.querySelector('.table-input');
+                    if (input) {
+                        input.value = value;
+                        input.setAttribute('value', value);
+                    }
+                }
+            });
+
+            renumberAllRows();
+            autoFitAllColumns();
+            saveCurrentStateToLocalStorage();
+            closeSmartRecordModal();
+            textarea.value = '';
         }
 
         function openBulkImportModal() {
