@@ -222,7 +222,7 @@
     .active-row {
       background-color: #fff3e0 !important;
     }
-    .phone-error, .table-input.phone-error {
+    .phone-error, .table-input.phone-error, td.phone-error {
       color: #c62828 !important;
       background-color: #ffcdd2 !important;
       text-decoration: line-through !important;
@@ -282,54 +282,54 @@
       color: #333;
     }
 
-    /* صفحة التعليقات المستقلة بأسلوب فيسبوك */
     #commentsPageView {
       display: none;
       width: 96%;
-      max-width: 820px;
-      margin: 18px auto 35px auto;
+      max-width: 1180px;
+      min-height: 82vh;
+      margin: 16px auto 35px auto;
       background: #ffffff;
       border-radius: 12px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
-      padding: 20px 22px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      padding: 22px 26px;
     }
     .comments-page-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      border-bottom: 1px solid #e4e6eb;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      border-bottom: 2px solid #e4e6eb;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
     .comments-count-badge {
       background: #e7f3ff;
       color: #1877f2;
       font-weight: 900;
-      font-size: 9.5pt;
-      padding: 4px 12px;
+      font-size: 10.5pt;
+      padding: 5px 14px;
       border-radius: 999px;
     }
     .comments-page-list {
-      min-height: 200px;
-      max-height: 460px;
+      min-height: 360px;
+      max-height: 62vh;
       overflow-y: auto;
       background: #ffffff;
-      padding: 4px 0;
-      margin-bottom: 18px;
+      padding: 6px 4px;
+      margin-bottom: 20px;
     }
     .fb-comment-row {
       display: flex;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 14px;
       align-items: flex-start;
     }
     .fb-comment-bubble {
       background: #f0f2f5;
       border-radius: 16px;
-      padding: 8px 13px;
-      max-width: 88%;
+      padding: 10px 15px;
+      max-width: 92%;
       flex-grow: 1;
     }
     .fb-comment-meta {
@@ -337,27 +337,24 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
     .fb-delete-btn {
-      background: none;
-      border: none;
+      background: #ffebee;
+      border: 1px solid #ef9a9a;
       color: #c62828;
       font-family: inherit;
-      font-size: 8pt;
+      font-size: 8.5pt;
       font-weight: bold;
       cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .fb-delete-btn:hover {
-      background: #ffebee;
+      padding: 2px 8px;
+      border-radius: 6px;
     }
     .comment-composer-bottom {
       background: #f0f2f5;
       border: 1px solid #dadde1;
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
     }
 
     @media print {
@@ -457,7 +454,7 @@
   <button class="btn" style="background:#1877f2;color:#fff;" onclick="openCommentsPage()" title="افتح صفحة التعليقات المستقلة">💬 التعليقات</button>
   <button class="btn btn-purple" onclick="sortNamesAlphabetically()" title="ترتيب الأسماء تصاعدياً حسب الحروف الهجائية العربية">🔤 ترتيب هجائي</button>
   <button class="btn btn-amber" onclick="cancelAlphabeticalSort()" title="إلغاء الترتيب الهجائي والعودة للترتيب الأصلي">↩️ إلغاء الترتيب</button>
-  <button class="btn btn-purple" onclick="checkPhoneNumbers()" style="background:#006064;" title="فحص أرقام الجوال والاتصال وتحديد الأرقام التي تقل عن 9 أرقام بخط أحمر">📱 تدقيق الأرقام</button>
+  <button class="btn btn-purple" onclick="checkPhoneNumbers()" style="background:#006064;" title="فحص أرقام الجوال والاتصال وتحديد الأرقام التي لا تساوي 9 أرقام بخط أحمر">📱 تدقيق الأرقام</button>
   <button class="btn btn-amber" onclick="renumberAllRows()" title="ترقيم جميع الصفوف بشكل تسلسلي متتابع عبر كل الصفحات">🔢 ترقيم تسلسلي</button>
   <button class="btn btn-red" onclick="resetAllData()" style="background:#b71c1c;">🗑️ مسح الكل</button>
 
@@ -536,22 +533,25 @@
   </div>
 </div>
 
-<!-- صفحة التعليقات المستقلة بأسلوب فيسبوك -->
+<!-- صفحة التعليقات المستقلة الكاملة الواضحة -->
 <div id="commentsPageView">
   <div class="comments-page-header">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <h2 style="margin:0;color:#1c1e21;font-size:13.5pt;">💬 التعليقات</h2>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <h2 style="margin:0;color:#1c1e21;font-size:15pt;">💬 صفحة التعليقات</h2>
       <span id="commentsCountBadge" class="comments-count-badge">0 تعليق</span>
     </div>
-    <button class="btn btn-blue" onclick="closeCommentsPage()">↩️ العودة إلى الكشوفات</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button id="adminModeBtn" class="btn" style="background:#37474f;color:#fff;" onclick="toggleAdminMode()">🔐 دخول المدير</button>
+      <button class="btn btn-blue" onclick="closeCommentsPage()">↩️ العودة إلى الكشوفات</button>
+    </div>
   </div>
 
   <div id="commentsListContainer" class="comments-page-list"></div>
 
   <div class="comment-composer-bottom">
-    <h3 style="margin:0 0 10px 0;color:#1c1e21;font-size:11pt;">✍️ مسجل تعليق</h3>
-    <input type="text" id="commentNameInput" placeholder="اكتب اسمك هنا..." style="width:100%;margin-bottom:8px;padding:8px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;direction:rtl;cursor:text;">
-    <textarea id="commentTextInput" rows="3" placeholder="اكتب تعليقك هنا..." style="width:100%;padding:8px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;resize:vertical;direction:rtl;"></textarea>
+    <h3 style="margin:0 0 10px 0;color:#1c1e21;font-size:11.5pt;">✍️ مسجل تعليق</h3>
+    <input type="text" id="commentNameInput" placeholder="اكتب اسمك هنا..." style="width:100%;margin-bottom:8px;padding:9px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;font-size:10pt;direction:rtl;cursor:text;">
+    <textarea id="commentTextInput" rows="3" placeholder="اكتب تعليقك هنا..." style="width:100%;padding:9px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;font-size:10pt;resize:vertical;direction:rtl;"></textarea>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap;">
       <span style="font-size:8.5pt;color:#65676b;">🛡️ نظام الحماية مفعل: يمنع نشر أي ألفاظ مسيئة تلقائياً.</span>
       <button class="btn" style="background:#1877f2;color:#fff;padding:8px 22px;font-size:10pt;border-radius:6px;" onclick="submitComment()">📨 نشر التعليق</button>
@@ -744,7 +744,7 @@
       fontStyle = `${cs.fontWeight || 'bold'} ${cs.fontSize || '9.5pt'} ${cs.fontFamily || 'Cairo, sans-serif'}`;
     }
 
-    const tables = document.querySelectorAll('.dynamicTable');
+    const tables = document.querySelectorAll('.dynamicTable, table');
     let maxWidth = 0;
 
     tables.forEach(table => {
@@ -758,9 +758,8 @@
       rows.forEach(row => {
         const cell = row.cells[colIndex];
         if (!cell) return;
-        const input = cell.querySelector('.table-input');
-        if (!input) return;
-        const val = input.value || input.getAttribute('value') || '';
+        const input = cell.querySelector('.table-input, input');
+        const val = input ? (input.value || input.getAttribute('value') || '') : (cell.textContent || '');
         const w = getTextRenderWidth(val, fontStyle);
         if (w > maxWidth) maxWidth = w;
       });
@@ -784,7 +783,7 @@
   }
 
   function autoFitAllColumns() {
-    const anyTable = document.querySelector('.dynamicTable');
+    const anyTable = document.querySelector('.dynamicTable, table');
     if (!anyTable) return;
     const colCount = anyTable.querySelectorAll('thead th').length;
     for (let i = 1; i < colCount; i++) {
@@ -794,7 +793,8 @@
   }
 
   function rebindInputs() {
-    document.querySelectorAll('.table-input').forEach(input => {
+    document.querySelectorAll('.table-input, .dynamicTable td input, #pagesWrapper td input').forEach(input => {
+      input.classList.add('table-input');
       const attrVal = input.getAttribute('value');
       if (attrVal !== null && input.value !== attrVal) {
         input.value = attrVal;
@@ -810,8 +810,10 @@
         this.classList.remove('phone-error');
         this.style.textDecoration = '';
         this.style.color = '';
+        this.style.backgroundColor = '';
         const td = this.closest('td');
         if (td) {
+          td.classList.remove('phone-error');
           activeColIndex = td.cellIndex;
           autoFitColumnWidth(td.cellIndex);
         }
@@ -1688,10 +1690,10 @@
     closeBulkImportModal();
   }
 
-  /* ================= تدقيق أرقام الجوال والاتصال (خط أحمر إذا نقص عن 9 أرقام) ================= */
+  /* ================= تدقيق أرقام الجوال والاتصال (يعمل حتى على المشاريع المحفوظة مسبقاً) ================= */
   function isPhoneHeaderLabel(titleText) {
     const norm = normalizeArabic(titleText || '');
-    if (!norm || norm.includes('بطاقه') || norm.includes('هويه') || norm.includes('هوية')) {
+    if (!norm || norm.includes('بطاقه') || norm.includes('هويه') || norm.includes('هوية') || norm.includes('الوطني')) {
       return false;
     }
     return (
@@ -1705,38 +1707,72 @@
     );
   }
 
+  function getCellRawValue(cell) {
+    if (!cell) return '';
+    const input = cell.querySelector('input, textarea, select');
+    if (input) {
+      const liveVal = input.value;
+      const attrVal = input.getAttribute('value');
+      return String((liveVal !== undefined && liveVal !== null && String(liveVal).trim() !== '') ? liveVal : (attrVal || '')).trim();
+    }
+    return String(cell.innerText || cell.textContent || '').trim();
+  }
+
+  function applyPhoneErrorStyle(cell, isError) {
+    if (!cell) return;
+    const input = cell.querySelector('input, textarea, select');
+    cell.classList.remove('phone-error');
+    if (input) {
+      input.classList.remove('phone-error');
+      if (isError) {
+        input.classList.add('phone-error');
+        input.style.color = '#c62828';
+        input.style.backgroundColor = '#ffcdd2';
+        input.style.textDecoration = 'line-through';
+      } else {
+        input.style.color = '';
+        input.style.backgroundColor = '';
+        input.style.textDecoration = '';
+      }
+    } else if (isError) {
+      cell.classList.add('phone-error');
+      cell.style.color = '#c62828';
+      cell.style.backgroundColor = '#ffcdd2';
+      cell.style.textDecoration = 'line-through';
+    } else {
+      cell.style.color = '';
+      cell.style.backgroundColor = '';
+      cell.style.textDecoration = '';
+    }
+  }
+
   function checkPhoneNumbers() {
-    const tables = document.querySelectorAll('.dynamicTable');
+    const tables = document.querySelectorAll('#pagesWrapper table');
     let errorCount = 0;
     let checkedCount = 0;
 
     tables.forEach(table => {
-      const headers = Array.from(table.querySelectorAll('thead th'));
-      let phoneColCellIndices = [];
+      const headerCells = Array.from(table.querySelectorAll('thead tr th'));
+      let phoneColIndices = [];
 
-      headers.forEach((th, idx) => {
+      headerCells.forEach((th, idx) => {
         if (idx === 0) return;
         const titleText = th.innerText || th.textContent || '';
         if (isPhoneHeaderLabel(titleText)) {
-          phoneColCellIndices.push(idx);
+          phoneColIndices.push(idx);
         }
       });
 
       const rows = table.querySelectorAll('tbody tr');
       rows.forEach(row => {
-        phoneColCellIndices.forEach(cellIdx => {
+        phoneColIndices.forEach(cellIdx => {
           const cell = row.cells[cellIdx];
           if (!cell) return;
-          const input = cell.querySelector('.table-input');
-          if (!input) return;
 
-          const rawVal = (input.value || input.getAttribute('value') || '').trim();
-          input.classList.remove('phone-error');
-          input.style.color = '';
-          input.style.backgroundColor = '';
-          input.style.textDecoration = '';
+          const rawVal = getCellRawValue(cell);
+          applyPhoneErrorStyle(cell, false);
 
-          if (rawVal === '') return;
+          if (!rawVal || rawVal === '-' || rawVal === '---') return;
 
           const western = convertArabicDigitsToWestern(rawVal);
           let digitsOnly = western.replace(/\D/g, '');
@@ -1750,19 +1786,16 @@
             digitsOnly = digitsOnly.slice(3);
           }
 
-          if (digitsOnly.length < 9 || digitsOnly.length > 9) {
+          if (digitsOnly.length !== 9) {
             errorCount++;
-            input.classList.add('phone-error');
-            input.style.color = '#c62828';
-            input.style.backgroundColor = '#ffcdd2';
-            input.style.textDecoration = 'line-through';
+            applyPhoneErrorStyle(cell, true);
           }
         });
       });
     });
 
     if (checkedCount === 0) {
-      alert('ℹ️ لم يتم العثور على أرقام جوال أو اتصال مدخلة للفحص.');
+      alert('ℹ️ لم يتم العثور على أرقام جوال أو اتصال مدخلة في الجدول للفحص.');
     } else if (errorCount === 0) {
       alert(`✅ تم فحص (${checkedCount}) رقم بنجاح، وجميع الأرقام مكوّنة من 9 أرقام.`);
     } else {
@@ -2069,6 +2102,7 @@
   const SUPABASE_URL = "https://uvqwpgnaedlypxnfwhsq.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2cXdwZ25hZWRseXB4bmZ3aHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDU2MTYsImV4cCI6MjExMjIyMTYxNn0.aMZmf2b0lVRct8Bj5X1CEFGAt6eFutHrP85_8pd5Aws";
   const COMMENTS_ADMIN_PIN = "7639";
+  let isAdminModeActive = false;
 
   const OFFENSIVE_WORDS = [
     'كلب', 'حمار', 'غبي', 'احمق', 'أحمق', 'خرا', 'خراء', 'كس', 'عرص', 'منيك',
@@ -2112,6 +2146,36 @@
     if (badge) {
       badge.textContent = formatCommentsCountLabel(count);
     }
+  }
+
+  function updateAdminButtonLabel() {
+    const btn = document.getElementById('adminModeBtn');
+    if (!btn) return;
+    if (isAdminModeActive) {
+      btn.textContent = '🔓 خروج المدير';
+      btn.style.background = '#c62828';
+    } else {
+      btn.textContent = '🔐 دخول المدير';
+      btn.style.background = '#37474f';
+    }
+  }
+
+  async function toggleAdminMode() {
+    if (isAdminModeActive) {
+      isAdminModeActive = false;
+      updateAdminButtonLabel();
+      await renderComments();
+      return;
+    }
+    const pin = prompt('أدخل رمز المدير لتفعيل صلاحية حذف التعليقات:');
+    if (pin === null) return;
+    if (pin.trim() !== COMMENTS_ADMIN_PIN) {
+      alert('❌ رمز المدير غير صحيح.');
+      return;
+    }
+    isAdminModeActive = true;
+    updateAdminButtonLabel();
+    await renderComments();
   }
 
   function loadLocalCommentsBackup() {
@@ -2178,12 +2242,8 @@
   }
 
   async function deleteCommentByAdmin(commentId) {
-    const pin = prompt('أدخل رمز مدير الموقع لحذف هذا التعليق:');
-    if (pin === null) return;
-    if (pin.trim() !== COMMENTS_ADMIN_PIN) {
-      alert('❌ رمز المدير غير صحيح.');
-      return;
-    }
+    if (!isAdminModeActive) return;
+    if (!confirm('هل تريد حذف هذا التعليق نهائياً؟')) return;
 
     try {
       await fetch(`${SUPABASE_URL}/rest/v1/comments?id=eq.${encodeURIComponent(commentId)}`, {
@@ -2202,15 +2262,16 @@
 
   async function renderComments() {
     const container = document.getElementById('commentsListContainer');
-    container.innerHTML = '<p style="text-align:center;color:#65676b;padding:18px;">⏳ جاري تحميل التعليقات...</p>';
+    container.innerHTML = '<p style="text-align:center;color:#65676b;padding:24px;">⏳ جاري تحميل التعليقات...</p>';
     updateCommentsCountBadge(0);
+    updateAdminButtonLabel();
 
     const comments = await loadCommentsFromCloud();
     const list = Array.isArray(comments) ? comments : [];
     updateCommentsCountBadge(list.length);
 
     if (list.length === 0) {
-      container.innerHTML = '<p style="text-align:center;color:#65676b;padding:24px;">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
+      container.innerHTML = '<p style="text-align:center;color:#65676b;padding:32px;">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
       return;
     }
 
@@ -2219,20 +2280,24 @@
       const safeName = (c.name || 'زائر').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const safeText = (c.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const dateStr = c.time ? new Date(c.time).toLocaleString('ar-YE') : '';
+      const deleteBtnHtml = isAdminModeActive
+        ? `<button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق كمدير">🗑️ حذف</button>`
+        : '';
+
       return `
         <div class="fb-comment-row">
-          <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:${avatar.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12pt;">
+          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:${avatar.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13pt;">
             ${avatar.letter}
           </div>
           <div class="fb-comment-bubble">
             <div class="fb-comment-meta">
-              <span style="font-weight:900;color:#1c1e21;font-size:9.5pt;">${safeName}</span>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:7.5pt;color:#65676b;">${dateStr}</span>
-                <button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق كمدير">🗑️ حذف</button>
+              <span style="font-weight:900;color:#1c1e21;font-size:10pt;">${safeName}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:8pt;color:#65676b;">${dateStr}</span>
+                ${deleteBtnHtml}
               </div>
             </div>
-            <div style="font-size:9.5pt;color:#1c1e21;white-space:pre-wrap;line-height:1.45;">${safeText}</div>
+            <div style="font-size:10pt;color:#1c1e21;white-space:pre-wrap;line-height:1.55;">${safeText}</div>
           </div>
         </div>
       `;
@@ -2247,6 +2312,8 @@
   }
 
   function closeCommentsPage() {
+    isAdminModeActive = false;
+    updateAdminButtonLabel();
     document.getElementById('commentsPageView').style.display = 'none';
     document.getElementById('pagesWrapper').style.display = 'block';
   }
