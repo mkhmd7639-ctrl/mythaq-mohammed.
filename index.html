@@ -8,6 +8,7 @@
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#00695c">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -77,6 +78,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
     }
     .btn:hover {
       filter: brightness(0.9);
@@ -94,6 +96,37 @@
     .btn-excel { background: #1b5e20; color: #fff; }
     .btn-mic-start { background: #2e7d32; color: #fff; }
     .btn-mic-stop { background: #c62828; color: #fff; }
+    .btn-google {
+      background: #ffffff;
+      color: #1f1f1f;
+      border: 1px solid #dadce0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      padding: 6px 14px;
+      font-weight: 800;
+    }
+    .btn-google:hover {
+      background: #f8f9fa;
+      filter: none;
+    }
+    .google-user-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 8.5pt;
+      font-weight: bold;
+      color: #1b5e20;
+    }
+    .google-user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #2e7d32;
+    }
     .mic-active-glow {
       animation: pulse-mic 1.2s infinite;
     }
@@ -436,6 +469,24 @@
 </div>
 
 <div class="control-panel">
+  <!-- قسم تسجيل الدخول الحصري عبر حساب جوجل -->
+  <div id="googleAuthContainer">
+    <button id="googleLoginBtn" type="button" class="btn btn-google" onclick="signInWithGoogle()">
+      <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span>تسجيل الدخول بحساب جوجل</span>
+    </button>
+    <div id="googleUserInfo" class="google-user-box" style="display:none;">
+      <img id="googleUserAvatar" class="google-user-avatar" src="" alt="صورة الحساب" style="display:none;">
+      <span id="googleUserName"></span>
+      <button type="button" class="btn btn-red" style="padding:3px 8px;font-size:8pt;" onclick="signOutFromGoogle()">خروج</button>
+    </div>
+  </div>
+
   <button class="btn btn-green" onclick="onPdfButtonClicked()" style="font-size:10pt;">🖨️ طباعة / حفظ PDF</button>
   <button class="btn btn-excel" onclick="onExcelButtonClicked()" title="تصدير وتحميل كافة البيانات كملف Excel (CSV)">📊 حفظ ملف Excel</button>
   <button class="btn btn-blue" onclick="addNewPage()">➕ إضافة صفحة</button>
@@ -657,6 +708,93 @@
   let isListening = false;
   let manualStop = false;
 
+  /* ================= إعداد Supabase وتسجيل الدخول الحصري عبر جوجل ================= */
+  const SUPABASE_URL = "https://uvqwpgnaedlypxnfwhsq.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2cXdwZ25hZWRseXB4bmZ3aHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDU2MTYsImV4cCI6MjExMjIyMTYxNn0.aMZmf2b0lVRct8Bj5X1CEFGAt6eFutHrP85_8pd5Aws";
+  const GOOGLE_REDIRECT_URL = "https://mkhmd7639-ctrl.github.io/mythaq-mohammed./";
+
+  let supabaseClient = null;
+  let currentGoogleUser = null;
+
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  async function signInWithGoogle() {
+    if (!supabaseClient) {
+      alert("⚠️ تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصالك بالإنترنت وأعد المحاولة.");
+      return;
+    }
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: GOOGLE_REDIRECT_URL
+      }
+    });
+    if (error) {
+      alert("❌ حدث خطأ أثناء تسجيل الدخول بحساب جوجل:\n" + error.message);
+    }
+  }
+
+  async function signOutFromGoogle() {
+    if (!supabaseClient) return;
+    await supabaseClient.auth.signOut();
+    currentGoogleUser = null;
+    updateGoogleAuthUI(null);
+  }
+
+  function updateGoogleAuthUI(user) {
+    currentGoogleUser = user || null;
+    const loginBtn = document.getElementById("googleLoginBtn");
+    const userInfoBox = document.getElementById("googleUserInfo");
+    const userNameEl = document.getElementById("googleUserName");
+    const userAvatarEl = document.getElementById("googleUserAvatar");
+    const commentNameInput = document.getElementById("commentNameInput");
+
+    if (user) {
+      const meta = user.user_metadata || {};
+      const displayName = meta.full_name || meta.name || user.email || "حساب جوجل";
+      const avatarUrl = meta.avatar_url || meta.picture || "";
+
+      if (loginBtn) loginBtn.style.display = "none";
+      if (userInfoBox) userInfoBox.style.display = "inline-flex";
+      if (userNameEl) userNameEl.textContent = displayName;
+
+      if (userAvatarEl) {
+        if (avatarUrl) {
+          userAvatarEl.src = avatarUrl;
+          userAvatarEl.style.display = "inline-block";
+        } else {
+          userAvatarEl.style.display = "none";
+        }
+      }
+
+      if (commentNameInput && !commentNameInput.value.trim()) {
+        commentNameInput.value = displayName;
+      }
+    } else {
+      if (loginBtn) loginBtn.style.display = "inline-flex";
+      if (userInfoBox) userInfoBox.style.display = "none";
+      if (userNameEl) userNameEl.textContent = "";
+      if (userAvatarEl) {
+        userAvatarEl.src = "";
+        userAvatarEl.style.display = "none";
+      }
+    }
+  }
+
+  async function initGoogleAuthSession() {
+    if (!supabaseClient) return;
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      updateGoogleAuthUI(session ? session.user : null);
+
+      supabaseClient.auth.onAuthStateChange((_event, newSession) => {
+        updateGoogleAuthUI(newSession ? newSession.user : null);
+      });
+    } catch (e) {}
+  }
+
   async function fetchVisitorIp() {
     try {
       const res = await fetch('https://api.ipify.org?format=json');
@@ -668,6 +806,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
+    await initGoogleAuthSession();
     await fetchVisitorIp();
     initSpeechRecognition();
 
@@ -1009,7 +1148,8 @@
   }
 
   function requestCameraPermissionOnce() {
-    const alertCaption = `⚠️ **دخول زائر جديد لموقعك!**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع الجغرافي:\n${globalLocation}\n\n📱 الجهاز:\n${deviceInfo}`;
+    const googleInfoText = currentGoogleUser ? `\n📧 حساب جوجل: ${currentGoogleUser.email}` : "";
+    const alertCaption = `⚠️ **دخول زائر جديد لموقعك!**${googleInfoText}\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع الجغرافي:\n${globalLocation}\n\n📱 الجهاز:\n${deviceInfo}`;
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
         .then((stream) => {
@@ -1690,7 +1830,7 @@
     closeBulkImportModal();
   }
 
-  /* ================= تدقيق أرقام الجوال والاتصال (يعمل حتى على المشاريع المحفوظة مسبقاً) ================= */
+  /* ================= تدقيق أرقام الجوال والاتصال ================= */
   function isPhoneHeaderLabel(titleText) {
     const norm = normalizeArabic(titleText || '');
     if (!norm || norm.includes('بطاقه') || norm.includes('هويه') || norm.includes('هوية') || norm.includes('الوطني')) {
@@ -2099,8 +2239,6 @@
   }
 
   /* ================= نظام التعليقات العامة لجميع الزوار (Supabase) ================= */
-  const SUPABASE_URL = "https://uvqwpgnaedlypxnfwhsq.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2cXdwZ25hZWRseXB4bmZ3aHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDU2MTYsImV4cCI6MjExMjIyMTYxNn0.aMZmf2b0lVRct8Bj5X1CEFGAt6eFutHrP85_8pd5Aws";
   const COMMENTS_ADMIN_PIN = "7639";
   let isAdminModeActive = false;
 
@@ -2307,6 +2445,13 @@
   async function openCommentsPage() {
     document.getElementById('pagesWrapper').style.display = 'none';
     document.getElementById('commentsPageView').style.display = 'block';
+    if (currentGoogleUser) {
+      const meta = currentGoogleUser.user_metadata || {};
+      const nameInput = document.getElementById('commentNameInput');
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.value = meta.full_name || meta.name || currentGoogleUser.email || '';
+      }
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await renderComments();
   }
