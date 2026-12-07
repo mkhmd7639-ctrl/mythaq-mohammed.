@@ -225,7 +225,7 @@
     .phone-error {
       color: #c62828 !important;
       background-color: #ffebee !important;
-      text-decoration: underline;
+      text-decoration: line-through !important;
       font-weight: 900 !important;
     }
     .footer-bottom {
@@ -279,6 +279,42 @@
       font-weight: bold;
       color: #333;
     }
+    /* صفحة التعليقات المستقلة */
+    #commentsPageView {
+      display: none;
+      width: 96%;
+      max-width: 960px;
+      margin: 18px auto 35px auto;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+      padding: 20px 24px;
+    }
+    .comments-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #5d4037;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .comments-page-list {
+      min-height: 220px;
+      max-height: 460px;
+      overflow-y: auto;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    .comment-composer-bottom {
+      background: #f5f5f5;
+      border: 1px solid #d7ccc8;
+      border-radius: 8px;
+      padding: 16px;
+    }
     @media print {
       body {
         background: #fff !important;
@@ -286,7 +322,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .top-ticker, .control-panel, .custom-modal {
+      .top-ticker, .control-panel, .custom-modal, #commentsPageView {
         display: none !important;
       }
       #pagesWrapper {
@@ -360,7 +396,7 @@
 <div class="control-panel">
   <button class="btn btn-green" onclick="onPdfButtonClicked()" style="font-size:10pt;">🖨️ طباعة / حفظ PDF</button>
   <button class="btn btn-excel" onclick="onExcelButtonClicked()" title="تصدير وتحميل كافة البيانات كملف Excel (CSV)">📊 حفظ ملف Excel</button>
-  <button class="btn btn-blue" onclick="addNewPage()">📄 صفحة جديدة</button>
+  <button class="btn btn-blue" onclick="addNewPage()">➕ إضافة صفحة</button>
 
   <div class="control-group" style="background:#e8f5e9; border: 1px solid #2e7d32;">
     <span>🎙️ الناطق الذكي:</span>
@@ -373,10 +409,10 @@
   <button class="btn btn-indigo" onclick="openPdfModal()" title="رفع ملف PDF واستخراج نصوصه وأسمائه لتعبئتها في الجدول وتعديلها">📂 استخراج من PDF</button>
   <button class="btn btn-save" onclick="onArchiveButtonClicked()" title="حفظ النسخة في الأرشيف المركزي">💾 حفظ في الأرشيف</button>
   <button class="btn btn-archive" onclick="openArchiveModal()">📁 حافظة الأعمال (الأرشيف)</button>
-  <button class="btn" style="background:#5d4037;color:#fff;" onclick="openCommentsModal()" title="اعرض واترك تعليقاً على هذه الصفحة">💬 التعليقات</button>
+  <button class="btn" style="background:#5d4037;color:#fff;" onclick="openCommentsPage()" title="افتح صفحة التعليقات المستقلة">💬 التعليقات</button>
   <button class="btn btn-purple" onclick="sortNamesAlphabetically()" title="ترتيب الأسماء تصاعدياً حسب الحروف الهجائية العربية">🔤 ترتيب هجائي</button>
   <button class="btn btn-amber" onclick="cancelAlphabeticalSort()" title="إلغاء الترتيب الهجائي والعودة للترتيب الأصلي">↩️ إلغاء الترتيب</button>
-  <button class="btn btn-purple" onclick="checkPhoneNumbers()" style="background:#006064;" title="فحص أرقام الجوال فقط وتحديد الأخطاء">📱 تدقيق الأرقام</button>
+  <button class="btn btn-purple" onclick="checkPhoneNumbers()" style="background:#006064;" title="فحص أرقام الجوال فقط وتحديد الأرقام التي لا تساوي 9 أرقام بخط أحمر">📱 تدقيق الأرقام</button>
   <button class="btn btn-amber" onclick="renumberAllRows()" title="ترقيم جميع الصفوف بشكل تسلسلي متتابع عبر كل الصفحات">🔢 ترقيم تسلسلي</button>
   <button class="btn btn-red" onclick="resetAllData()" style="background:#b71c1c;">🗑️ مسح الكل</button>
 
@@ -455,21 +491,22 @@
   </div>
 </div>
 
-<!-- نافذة التعليقات -->
-<div id="commentsModal" class="custom-modal">
-  <div class="modal-content" style="max-width:650px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #5d4037;padding-bottom:10px;margin-bottom:15px;gap:10px;">
-      <h3 style="margin:0;color:#5d4037;">💬 آراء وتعليقات الزوار</h3>
-      <button class="btn btn-red" onclick="closeCommentsModal()">✖ إغلاق</button>
-    </div>
-    <div id="commentsListContainer" style="max-height:320px;overflow-y:auto;margin-bottom:12px;background:#fafafa;border-radius:6px;padding:6px;border:1px solid #eee;"></div>
-    <div style="border-top:1px solid #eee;padding-top:10px;">
-      <input type="text" id="commentNameInput" placeholder="اكتب اسمك هنا..." style="width:100%;margin-bottom:8px;padding:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;direction:rtl;cursor:text;">
-      <textarea id="commentTextInput" rows="3" placeholder="اكتب تعليقك أو رأيك في الموقع هنا..." style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;resize:vertical;direction:rtl;"></textarea>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-        <span style="font-size:8pt;color:#777;">🛡️ نظام الحماية مفعل: يمنع نشر أي ألفاظ مسيئة تلقائياً.</span>
-        <button class="btn" style="background:#5d4037;color:#fff;padding:8px 20px;font-size:10pt;" onclick="submitComment()">📨 نشر التعليق</button>
-      </div>
+<!-- صفحة التعليقات المستقلة -->
+<div id="commentsPageView">
+  <div class="comments-page-header">
+    <h2 style="margin:0;color:#5d4037;font-size:14pt;">💬 صفحة آراء وتعليقات الزوار</h2>
+    <button class="btn btn-blue" onclick="closeCommentsPage()">↩️ العودة إلى الكشوفات</button>
+  </div>
+
+  <div id="commentsListContainer" class="comments-page-list"></div>
+
+  <div class="comment-composer-bottom">
+    <h3 style="margin:0 0 10px 0;color:#5d4037;font-size:11.5pt;">✍️ مسجل تعليق</h3>
+    <input type="text" id="commentNameInput" placeholder="اكتب اسمك هنا..." style="width:100%;margin-bottom:10px;padding:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;direction:rtl;cursor:text;">
+    <textarea id="commentTextInput" rows="3" placeholder="اكتب تعليقك أو رأيك في الموقع هنا..." style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;resize:vertical;direction:rtl;"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:8.5pt;color:#666;">🛡️ نظام الحماية مفعل: يمنع نشر أي ألفاظ مسيئة تلقائياً.</span>
+      <button class="btn" style="background:#5d4037;color:#fff;padding:8px 22px;font-size:10pt;" onclick="submitComment()">📨 نشر التعليق</button>
     </div>
   </div>
 </div>
@@ -1601,12 +1638,11 @@
     closeBulkImportModal();
   }
 
-  /* ================= تدقيق الأرقام المصلح ================= */
+  /* ================= تدقيق أرقام الجوال (9 أرقام فقط) ================= */
   function checkPhoneNumbers() {
     const tables = document.querySelectorAll('.dynamicTable');
     let errorCount = 0;
     let checkedCount = 0;
-    let foundAnyPhoneColumn = false;
 
     tables.forEach(table => {
       const headers = Array.from(table.querySelectorAll('thead th'));
@@ -1623,12 +1659,6 @@
           phoneColCellIndices.push(idx);
         }
       });
-
-      if (phoneColCellIndices.length > 0) {
-        foundAnyPhoneColumn = true;
-      } else if (headers.length > 4) {
-        phoneColCellIndices.push(4);
-      }
 
       const rows = table.querySelectorAll('tbody tr');
       rows.forEach(row => {
@@ -1663,12 +1693,11 @@
     });
 
     if (checkedCount === 0) {
-      alert('ℹ️ لا توجد أرقام جوال مدخلة في الجدول للفحص.');
+      alert('ℹ️ لا توجد أرقام جوال مدخلة في أعمدة الجوال أو الاتصال للفحص.');
     } else if (errorCount === 0) {
-      alert(`✅ تم فحص (${checkedCount}) رقم بنجاح، وجميع الأرقام صحيحة (9 أرقام).`);
+      alert(`✅ تم فحص (${checkedCount}) رقم جوال بنجاح، وجميعها مكوّنة من 9 أرقام.`);
     } else {
-      alert(`⚠️ تم فحص (${checkedCount}) رقم.\nتم اكتشاف (${errorCount}) رقم غير مكتمل أو خاطئ (تم تمييزه باللون الأحمر).\n` +
-        (foundAnyPhoneColumn ? '' : '\nملاحظة: تم فحص العمود الرابع افتراضياً لعدم وجود عمود باسم "رقم الجوال" أو "رقم الاتصال".'));
+      alert(`⚠️ تم فحص (${checkedCount}) رقم جوال.\nتم وضع خط أحمر على (${errorCount}) رقم لأن عدد أرقامه لا يساوي 9 أرقام.`);
     }
   }
 
@@ -1772,14 +1801,6 @@
       if (firstSheet) activeTable = firstSheet.querySelector('table');
     }
     if (!activeTable) return;
-
-    const currentRowCount = activeTable.querySelectorAll('tbody tr').length;
-    if (currentRowCount >= ROWS_PER_PAGE) {
-      const newPage = addNewPage();
-      activeTable = newPage.querySelector('table');
-      activeSheet = newPage;
-      return;
-    }
 
     const tbody = activeTable.querySelector('tbody');
     const newRow = tbody.insertRow();
@@ -2103,13 +2124,16 @@
     }).join('');
   }
 
-  async function openCommentsModal() {
-    document.getElementById('commentsModal').style.display = 'flex';
+  async function openCommentsPage() {
+    document.getElementById('pagesWrapper').style.display = 'none';
+    document.getElementById('commentsPageView').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     await renderComments();
   }
 
-  function closeCommentsModal() {
-    document.getElementById('commentsModal').style.display = 'none';
+  function closeCommentsPage() {
+    document.getElementById('commentsPageView').style.display = 'none';
+    document.getElementById('pagesWrapper').style.display = 'block';
   }
 
   async function submitComment() {
