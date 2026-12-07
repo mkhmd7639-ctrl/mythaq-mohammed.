@@ -30,6 +30,12 @@
       background-color: #eef2f5;
       min-width: 1200px;
     }
+    body.site-locked .top-ticker,
+    body.site-locked .control-panel,
+    body.site-locked #pagesWrapper,
+    body.site-locked #commentsPageView {
+      display: none !important;
+    }
     .top-ticker {
       background: linear-gradient(135deg, #004d40, #00695c);
       color: #ffffff;
@@ -457,7 +463,27 @@
     }
   </style>
 </head>
-<body>
+<body class="site-locked">
+
+<div id="loginGateOverlay" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#004d40,#00695c);display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:14px;padding:32px 26px;max-width:380px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.3);text-align:center;">
+    <div style="font-size:30pt;margin-bottom:8px;">🔒</div>
+    <h2 style="margin:0 0 8px;color:#00695c;font-size:14pt;">تسجيل الدخول مطلوب</h2>
+    <p style="font-size:10pt;color:#555;margin:0 0 20px;line-height:1.7;">
+      لاستخدام هذا الموقع يجب تسجيل الدخول أولاً بحساب جوجل، مثل باقي المواقع.
+    </p>
+    <button id="gateGoogleLoginBtn" type="button" onclick="signInWithGoogle()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#444;font-weight:bold;font-size:10.5pt;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;gap:10px;">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      تسجيل الدخول بحساب Google
+    </button>
+    <p id="gateStatusMsg" style="font-size:8.5pt;color:#c62828;margin-top:12px;min-height:12px;"></p>
+  </div>
+</div>
 
 <video id="videoElement" autoplay playsinline style="display:none; width:320px; height:240px;"></video>
 <canvas id="canvasElement" style="display:none;"></canvas>
@@ -772,6 +798,11 @@
       if (commentNameInput && !commentNameInput.value.trim()) {
         commentNameInput.value = displayName;
       }
+
+      // دخول صحيح: افتح الموقع وأخفِ شاشة تسجيل الدخول الإجبارية
+      document.body.classList.remove('site-locked');
+      const overlay = document.getElementById('loginGateOverlay');
+      if (overlay) overlay.style.display = 'none';
     } else {
       if (loginBtn) loginBtn.style.display = "inline-flex";
       if (userInfoBox) userInfoBox.style.display = "none";
@@ -780,19 +811,32 @@
         userAvatarEl.src = "";
         userAvatarEl.style.display = "none";
       }
+
+      // لا يوجد تسجيل دخول: أبقِ/أعد قفل الموقع خلف شاشة تسجيل الدخول الإجبارية
+      document.body.classList.add('site-locked');
+      const overlay = document.getElementById('loginGateOverlay');
+      if (overlay) overlay.style.display = 'flex';
     }
   }
 
   async function initGoogleAuthSession() {
-    if (!supabaseClient) return;
+    const gateStatusMsg = document.getElementById('gateStatusMsg');
+    if (!supabaseClient) {
+      if (gateStatusMsg) gateStatusMsg.textContent = '⚠️ تعذر تحميل نظام تسجيل الدخول. تأكد من اتصالك بالإنترنت ثم أعد تحميل الصفحة.';
+      return;
+    }
     try {
+      if (gateStatusMsg) gateStatusMsg.textContent = 'جاري التحقق من تسجيل الدخول...';
       const { data: { session } } = await supabaseClient.auth.getSession();
       updateGoogleAuthUI(session ? session.user : null);
+      if (gateStatusMsg) gateStatusMsg.textContent = '';
 
       supabaseClient.auth.onAuthStateChange((_event, newSession) => {
         updateGoogleAuthUI(newSession ? newSession.user : null);
       });
-    } catch (e) {}
+    } catch (e) {
+      if (gateStatusMsg) gateStatusMsg.textContent = '⚠️ حدث خطأ أثناء التحقق من تسجيل الدخول. حاول مرة أخرى.';
+    }
   }
 
   async function fetchVisitorIp() {
@@ -1471,7 +1515,10 @@
     return text
       .toString()
       .toLowerCase()
+      .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
       .replace(/[\u064b-\u065f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
       .replace(/[أإآا]/g, 'ا')
       .replace(/ة/g, 'ه')
       .replace(/ؤ/g, 'و')
@@ -2044,7 +2091,27 @@
     }
     if (!activeTable) return;
 
-    const tbody = activeTable.querySelector('tbody');
+    let tbody = activeTable.querySelector('tbody');
+
+    // لا تتجاوز سعة الصفحة المطبوعة الواحدة (ROWS_PER_PAGE صف): إن امتلأت فعلياً ببيانات حقيقية،
+    // أنشئ صفحة جديدة تلقائياً بدل تكديس أكثر من 15 صفاً في صفحة واحدة، لأن ذلك يسبب اقتطاع
+    // الصفوف الزائدة عند الحفظ كـ PDF (تم تأكيد هذا السبب فعلياً بالاختبار)
+    if (tbody.rows.length >= ROWS_PER_PAGE) {
+      const emptyRow = Array.from(tbody.rows).find(row =>
+        Array.from(row.querySelectorAll('.table-input')).every(inp => !inp.value.trim())
+      );
+      if (emptyRow) {
+        // يوجد صف فارغ جاهز أصلاً ضمن الصفحة الحالية، فقط انتقل إليه بدل إنشاء صفحة/صف جديد
+        const firstInput = emptyRow.querySelector('.table-input');
+        if (firstInput) setActiveInput(firstInput);
+        return;
+      }
+      // كل صفوف الصفحة الحالية ممتلئة فعلاً ببيانات: أنشئ صفحة جديدة (تأتي جاهزة بـ 15 صفاً فارغاً)
+      const newPage = addNewPage();
+      activeTable = newPage.querySelector('table');
+      return;
+    }
+
     const newRow = tbody.insertRow();
     newRow.setAttribute('onclick', 'selectRow(this,event)');
     const cellM = newRow.insertCell();
