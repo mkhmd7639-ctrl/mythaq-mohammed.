@@ -2063,9 +2063,11 @@
           created_at: commentObj.time
         })
       });
-      return res.ok;
+      if (res.ok) return { ok: true };
+      const errText = await res.text();
+      return { ok: false, error: errText || `رمز الخطأ: ${res.status}` };
     } catch (e) {
-      return false;
+      return { ok: false, error: e.message || 'مشكلة اتصال' };
     }
   }
 
@@ -2134,11 +2136,11 @@
     };
 
     const saved = await saveCommentToCloud(newComment);
-    if (saved) {
+    if (saved.ok) {
       textInput.value = '';
       await renderComments();
     } else {
-      alert('⚠️ تعذر إرسال التعليق إلى قاعدة البيانات. تحقق من الاتصال بالإنترنت أو صلاحيات جدول comments في Supabase.');
+      alert('⚠️ تعذر إرسال التعليق:\n' + (saved.error || 'حاول مرة أخرى'));
     }
   }
 
