@@ -222,10 +222,12 @@
     .active-row {
       background-color: #fff3e0 !important;
     }
-    .phone-error {
+    .phone-error, .table-input.phone-error {
       color: #c62828 !important;
-      background-color: #ffebee !important;
+      background-color: #ffcdd2 !important;
       text-decoration: line-through !important;
+      text-decoration-color: #c62828 !important;
+      text-decoration-thickness: 2px !important;
       font-weight: 900 !important;
     }
     .footer-bottom {
@@ -279,42 +281,85 @@
       font-weight: bold;
       color: #333;
     }
-    /* صفحة التعليقات المستقلة */
+
+    /* صفحة التعليقات المستقلة بأسلوب فيسبوك */
     #commentsPageView {
       display: none;
       width: 96%;
-      max-width: 960px;
+      max-width: 820px;
       margin: 18px auto 35px auto;
       background: #ffffff;
-      border-radius: 10px;
+      border-radius: 12px;
       box-shadow: 0 4px 18px rgba(0,0,0,0.12);
-      padding: 20px 24px;
+      padding: 20px 22px;
     }
     .comments-page-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      border-bottom: 2px solid #5d4037;
+      border-bottom: 1px solid #e4e6eb;
       padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .comments-count-badge {
+      background: #e7f3ff;
+      color: #1877f2;
+      font-weight: 900;
+      font-size: 9.5pt;
+      padding: 4px 12px;
+      border-radius: 999px;
     }
     .comments-page-list {
-      min-height: 220px;
+      min-height: 200px;
       max-height: 460px;
       overflow-y: auto;
-      background: #fafafa;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 20px;
+      background: #ffffff;
+      padding: 4px 0;
+      margin-bottom: 18px;
+    }
+    .fb-comment-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+    .fb-comment-bubble {
+      background: #f0f2f5;
+      border-radius: 16px;
+      padding: 8px 13px;
+      max-width: 88%;
+      flex-grow: 1;
+    }
+    .fb-comment-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .fb-delete-btn {
+      background: none;
+      border: none;
+      color: #c62828;
+      font-family: inherit;
+      font-size: 8pt;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .fb-delete-btn:hover {
+      background: #ffebee;
     }
     .comment-composer-bottom {
-      background: #f5f5f5;
-      border: 1px solid #d7ccc8;
-      border-radius: 8px;
-      padding: 16px;
+      background: #f0f2f5;
+      border: 1px solid #dadde1;
+      border-radius: 12px;
+      padding: 14px;
     }
+
     @media print {
       body {
         background: #fff !important;
@@ -409,10 +454,10 @@
   <button class="btn btn-indigo" onclick="openPdfModal()" title="رفع ملف PDF واستخراج نصوصه وأسمائه لتعبئتها في الجدول وتعديلها">📂 استخراج من PDF</button>
   <button class="btn btn-save" onclick="onArchiveButtonClicked()" title="حفظ النسخة في الأرشيف المركزي">💾 حفظ في الأرشيف</button>
   <button class="btn btn-archive" onclick="openArchiveModal()">📁 حافظة الأعمال (الأرشيف)</button>
-  <button class="btn" style="background:#5d4037;color:#fff;" onclick="openCommentsPage()" title="افتح صفحة التعليقات المستقلة">💬 التعليقات</button>
+  <button class="btn" style="background:#1877f2;color:#fff;" onclick="openCommentsPage()" title="افتح صفحة التعليقات المستقلة">💬 التعليقات</button>
   <button class="btn btn-purple" onclick="sortNamesAlphabetically()" title="ترتيب الأسماء تصاعدياً حسب الحروف الهجائية العربية">🔤 ترتيب هجائي</button>
   <button class="btn btn-amber" onclick="cancelAlphabeticalSort()" title="إلغاء الترتيب الهجائي والعودة للترتيب الأصلي">↩️ إلغاء الترتيب</button>
-  <button class="btn btn-purple" onclick="checkPhoneNumbers()" style="background:#006064;" title="فحص أرقام الجوال فقط وتحديد الأرقام التي لا تساوي 9 أرقام بخط أحمر">📱 تدقيق الأرقام</button>
+  <button class="btn btn-purple" onclick="checkPhoneNumbers()" style="background:#006064;" title="فحص أرقام الجوال والاتصال وتحديد الأرقام التي تقل عن 9 أرقام بخط أحمر">📱 تدقيق الأرقام</button>
   <button class="btn btn-amber" onclick="renumberAllRows()" title="ترقيم جميع الصفوف بشكل تسلسلي متتابع عبر كل الصفحات">🔢 ترقيم تسلسلي</button>
   <button class="btn btn-red" onclick="resetAllData()" style="background:#b71c1c;">🗑️ مسح الكل</button>
 
@@ -491,22 +536,25 @@
   </div>
 </div>
 
-<!-- صفحة التعليقات المستقلة -->
+<!-- صفحة التعليقات المستقلة بأسلوب فيسبوك -->
 <div id="commentsPageView">
   <div class="comments-page-header">
-    <h2 style="margin:0;color:#5d4037;font-size:14pt;">💬 صفحة آراء وتعليقات الزوار</h2>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h2 style="margin:0;color:#1c1e21;font-size:13.5pt;">💬 التعليقات</h2>
+      <span id="commentsCountBadge" class="comments-count-badge">0 تعليق</span>
+    </div>
     <button class="btn btn-blue" onclick="closeCommentsPage()">↩️ العودة إلى الكشوفات</button>
   </div>
 
   <div id="commentsListContainer" class="comments-page-list"></div>
 
   <div class="comment-composer-bottom">
-    <h3 style="margin:0 0 10px 0;color:#5d4037;font-size:11.5pt;">✍️ مسجل تعليق</h3>
-    <input type="text" id="commentNameInput" placeholder="اكتب اسمك هنا..." style="width:100%;margin-bottom:10px;padding:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;direction:rtl;cursor:text;">
-    <textarea id="commentTextInput" rows="3" placeholder="اكتب تعليقك أو رأيك في الموقع هنا..." style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;resize:vertical;direction:rtl;"></textarea>
+    <h3 style="margin:0 0 10px 0;color:#1c1e21;font-size:11pt;">✍️ مسجل تعليق</h3>
+    <input type="text" id="commentNameInput" placeholder="اكتب اسمك هنا..." style="width:100%;margin-bottom:8px;padding:8px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;direction:rtl;cursor:text;">
+    <textarea id="commentTextInput" rows="3" placeholder="اكتب تعليقك هنا..." style="width:100%;padding:8px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;resize:vertical;direction:rtl;"></textarea>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:8.5pt;color:#666;">🛡️ نظام الحماية مفعل: يمنع نشر أي ألفاظ مسيئة تلقائياً.</span>
-      <button class="btn" style="background:#5d4037;color:#fff;padding:8px 22px;font-size:10pt;" onclick="submitComment()">📨 نشر التعليق</button>
+      <span style="font-size:8.5pt;color:#65676b;">🛡️ نظام الحماية مفعل: يمنع نشر أي ألفاظ مسيئة تلقائياً.</span>
+      <button class="btn" style="background:#1877f2;color:#fff;padding:8px 22px;font-size:10pt;border-radius:6px;" onclick="submitComment()">📨 نشر التعليق</button>
     </div>
   </div>
 </div>
@@ -760,6 +808,8 @@
       input.oninput = function() {
         this.setAttribute('value', this.value);
         this.classList.remove('phone-error');
+        this.style.textDecoration = '';
+        this.style.color = '';
         const td = this.closest('td');
         if (td) {
           activeColIndex = td.cellIndex;
@@ -1638,7 +1688,23 @@
     closeBulkImportModal();
   }
 
-  /* ================= تدقيق أرقام الجوال (9 أرقام فقط) ================= */
+  /* ================= تدقيق أرقام الجوال والاتصال (خط أحمر إذا نقص عن 9 أرقام) ================= */
+  function isPhoneHeaderLabel(titleText) {
+    const norm = normalizeArabic(titleText || '');
+    if (!norm || norm.includes('بطاقه') || norm.includes('هويه') || norm.includes('هوية')) {
+      return false;
+    }
+    return (
+      norm.includes('جوال') ||
+      norm.includes('جول') ||
+      norm.includes('اتصال') ||
+      norm.includes('هاتف') ||
+      norm.includes('تلفون') ||
+      norm.includes('موبايل') ||
+      norm.includes('رقم')
+    );
+  }
+
   function checkPhoneNumbers() {
     const tables = document.querySelectorAll('.dynamicTable');
     let errorCount = 0;
@@ -1650,12 +1716,8 @@
 
       headers.forEach((th, idx) => {
         if (idx === 0) return;
-        let titleText = normalizeArabic(th.innerText || th.textContent);
-        if (
-          (titleText.includes('جوال') || titleText.includes('هاتف') || titleText.includes('تلفون') || titleText.includes('اتصال') || titleText.includes('موبايل')) &&
-          !titleText.includes('بطاقه') &&
-          !titleText.includes('هويه')
-        ) {
+        const titleText = th.innerText || th.textContent || '';
+        if (isPhoneHeaderLabel(titleText)) {
           phoneColCellIndices.push(idx);
         }
       });
@@ -1668,36 +1730,43 @@
           const input = cell.querySelector('.table-input');
           if (!input) return;
 
-          let rawVal = (input.value || input.getAttribute('value') || '').trim();
+          const rawVal = (input.value || input.getAttribute('value') || '').trim();
           input.classList.remove('phone-error');
           input.style.color = '';
+          input.style.backgroundColor = '';
           input.style.textDecoration = '';
 
-          if (rawVal !== "") {
-            checkedCount++;
-            let western = convertArabicDigitsToWestern(rawVal);
-            let digitsOnly = western.replace(/\D/g, '');
-            if (digitsOnly.startsWith('967') && digitsOnly.length === 12) {
-              digitsOnly = digitsOnly.slice(3);
-            } else if (digitsOnly.startsWith('00967') && digitsOnly.length === 14) {
-              digitsOnly = digitsOnly.slice(5);
-            }
+          if (rawVal === '') return;
 
-            if (digitsOnly.length !== 9) {
-              errorCount++;
-              input.classList.add('phone-error');
-            }
+          const western = convertArabicDigitsToWestern(rawVal);
+          let digitsOnly = western.replace(/\D/g, '');
+          if (!digitsOnly) return;
+
+          checkedCount++;
+
+          if (digitsOnly.startsWith('00967') && digitsOnly.length === 14) {
+            digitsOnly = digitsOnly.slice(5);
+          } else if (digitsOnly.startsWith('967') && digitsOnly.length === 12) {
+            digitsOnly = digitsOnly.slice(3);
+          }
+
+          if (digitsOnly.length < 9 || digitsOnly.length > 9) {
+            errorCount++;
+            input.classList.add('phone-error');
+            input.style.color = '#c62828';
+            input.style.backgroundColor = '#ffcdd2';
+            input.style.textDecoration = 'line-through';
           }
         });
       });
     });
 
     if (checkedCount === 0) {
-      alert('ℹ️ لا توجد أرقام جوال مدخلة في أعمدة الجوال أو الاتصال للفحص.');
+      alert('ℹ️ لم يتم العثور على أرقام جوال أو اتصال مدخلة للفحص.');
     } else if (errorCount === 0) {
-      alert(`✅ تم فحص (${checkedCount}) رقم جوال بنجاح، وجميعها مكوّنة من 9 أرقام.`);
+      alert(`✅ تم فحص (${checkedCount}) رقم بنجاح، وجميع الأرقام مكوّنة من 9 أرقام.`);
     } else {
-      alert(`⚠️ تم فحص (${checkedCount}) رقم جوال.\nتم وضع خط أحمر على (${errorCount}) رقم لأن عدد أرقامه لا يساوي 9 أرقام.`);
+      alert(`⚠️ تم فحص (${checkedCount}) رقم.\nتم وضع خط أحمر على (${errorCount}) رقم لأن عدد أرقامه لا يساوي 9 أرقام.`);
     }
   }
 
@@ -1999,6 +2068,7 @@
   /* ================= نظام التعليقات العامة لجميع الزوار (Supabase) ================= */
   const SUPABASE_URL = "https://uvqwpgnaedlypxnfwhsq.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2cXdwZ25hZWRseXB4bmZ3aHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDU2MTYsImV4cCI6MjExMjIyMTYxNn0.aMZmf2b0lVRct8Bj5X1CEFGAt6eFutHrP85_8pd5Aws";
+  const COMMENTS_ADMIN_PIN = "7639";
 
   const OFFENSIVE_WORDS = [
     'كلب', 'حمار', 'غبي', 'احمق', 'أحمق', 'خرا', 'خراء', 'كس', 'عرص', 'منيك',
@@ -2016,7 +2086,7 @@
     });
   }
 
-  const AVATAR_COLORS = ['#00695c', '#1565c0', '#6a1b9a', '#ad1457', '#d84315', '#2e7d32', '#4527a0', '#00838f', '#c62828', '#3f51b5'];
+  const AVATAR_COLORS = ['#1877f2', '#00695c', '#6a1b9a', '#ad1457', '#d84315', '#2e7d32', '#4527a0', '#00838f', '#c62828', '#3f51b5'];
 
   function getAvatarForName(name) {
     const clean = (name || 'زائر').trim() || 'زائر';
@@ -2027,6 +2097,21 @@
     const color = AVATAR_COLORS[hash % AVATAR_COLORS.length];
     const letter = clean.charAt(0).toUpperCase();
     return { color, letter };
+  }
+
+  function formatCommentsCountLabel(count) {
+    if (count === 0) return '0 تعليق';
+    if (count === 1) return 'تعليق واحد';
+    if (count === 2) return 'تعليقان';
+    if (count >= 3 && count <= 10) return `${count} تعليقات`;
+    return `${count} تعليقاً`;
+  }
+
+  function updateCommentsCountBadge(count) {
+    const badge = document.getElementById('commentsCountBadge');
+    if (badge) {
+      badge.textContent = formatCommentsCountLabel(count);
+    }
   }
 
   function loadLocalCommentsBackup() {
@@ -2092,32 +2177,62 @@
     }
   }
 
-  async function renderComments() {
-    const container = document.getElementById('commentsListContainer');
-    container.innerHTML = '<p style="text-align:center;color:#555;padding:18px;">⏳ جاري تحميل تعليقات الزوار...</p>';
-
-    const comments = await loadCommentsFromCloud();
-    if (!comments || comments.length === 0) {
-      container.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
+  async function deleteCommentByAdmin(commentId) {
+    const pin = prompt('أدخل رمز مدير الموقع لحذف هذا التعليق:');
+    if (pin === null) return;
+    if (pin.trim() !== COMMENTS_ADMIN_PIN) {
+      alert('❌ رمز المدير غير صحيح.');
       return;
     }
 
-    container.innerHTML = comments.slice().reverse().map(c => {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/comments?id=eq.${encodeURIComponent(commentId)}`, {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+    } catch (e) {}
+
+    const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentId));
+    saveLocalCommentsBackup(updatedLocal);
+    await renderComments();
+  }
+
+  async function renderComments() {
+    const container = document.getElementById('commentsListContainer');
+    container.innerHTML = '<p style="text-align:center;color:#65676b;padding:18px;">⏳ جاري تحميل التعليقات...</p>';
+    updateCommentsCountBadge(0);
+
+    const comments = await loadCommentsFromCloud();
+    const list = Array.isArray(comments) ? comments : [];
+    updateCommentsCountBadge(list.length);
+
+    if (list.length === 0) {
+      container.innerHTML = '<p style="text-align:center;color:#65676b;padding:24px;">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
+      return;
+    }
+
+    container.innerHTML = list.slice().reverse().map(c => {
       const avatar = getAvatarForName(c.name);
       const safeName = (c.name || 'زائر').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const safeText = (c.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const dateStr = c.time ? new Date(c.time).toLocaleString('ar-YE') : '';
       return `
-        <div style="display:flex;gap:12px;padding:10px;margin-bottom:8px;background:#fff;border-radius:8px;border:1px solid #e0e0e0;align-items:flex-start;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:${avatar.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14pt;box-shadow:0 2px 5px rgba(0,0,0,0.2);">
+        <div class="fb-comment-row">
+          <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:${avatar.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12pt;">
             ${avatar.letter}
           </div>
-          <div style="flex-grow:1;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed #eee;padding-bottom:3px;">
-              <span style="font-weight:bold;color:${avatar.color};font-size:10pt;">👤 ${safeName}</span>
-              <span style="font-size:7.5pt;color:#888;">🕒 ${dateStr}</span>
+          <div class="fb-comment-bubble">
+            <div class="fb-comment-meta">
+              <span style="font-weight:900;color:#1c1e21;font-size:9.5pt;">${safeName}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:7.5pt;color:#65676b;">${dateStr}</span>
+                <button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق كمدير">🗑️ حذف</button>
+              </div>
             </div>
-            <div style="font-size:9.5pt;color:#222;margin-top:5px;white-space:pre-wrap;line-height:1.5;">${safeText}</div>
+            <div style="font-size:9.5pt;color:#1c1e21;white-space:pre-wrap;line-height:1.45;">${safeText}</div>
           </div>
         </div>
       `;
