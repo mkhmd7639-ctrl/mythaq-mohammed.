@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1280, initial-scale=0.35, maximum-scale=3.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
   <title>قالب الكشوفات والبيانات الرسمية</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
@@ -28,7 +28,8 @@
       color: #000;
       direction: rtl;
       background-color: #eef2f5;
-      min-width: 1200px;
+      min-width: 100%;
+      overflow-x: hidden;
     }
     .top-ticker {
       background: linear-gradient(135deg, #004d40, #00695c);
@@ -165,6 +166,11 @@
     .search-input {
       width: 180px;
       cursor: text !important;
+    }
+    #pagesWrapper {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 10px;
     }
     .sheet-container {
       width: 297mm;
@@ -711,7 +717,7 @@
   /* ================= إعداد Supabase وتسجيل الدخول الحصري عبر جوجل ================= */
   const SUPABASE_URL = "https://uvqwpgnaedlypxnfwhsq.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2cXdwZ25hZWRseXB4bmZ3aHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDU2MTYsImV4cCI6MjExMjIyMTYxNn0.aMZmf2b0lVRct8Bj5X1CEFGAt6eFutHrP85_8pd5Aws";
-  const GOOGLE_REDIRECT_URL = "https://mkhmd7639-ctrl.github.io/mythaq-mohammed./";
+  const GOOGLE_REDIRECT_URL = window.location.href.split('#')[0];
 
   let supabaseClient = null;
   let currentGoogleUser = null;
@@ -1471,10 +1477,7 @@
     return text
       .toString()
       .toLowerCase()
-      .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
       .replace(/[\u064b-\u065f]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
       .replace(/[أإآا]/g, 'ا')
       .replace(/ة/g, 'ه')
       .replace(/ؤ/g, 'و')
@@ -2047,27 +2050,7 @@
     }
     if (!activeTable) return;
 
-    let tbody = activeTable.querySelector('tbody');
-
-    // لا تتجاوز سعة الصفحة المطبوعة الواحدة (ROWS_PER_PAGE صف): إن امتلأت فعلياً ببيانات حقيقية،
-    // أنشئ صفحة جديدة تلقائياً بدل تكديس أكثر من 15 صفاً في صفحة واحدة، لأن ذلك يسبب اقتطاع
-    // الصفوف الزائدة عند الحفظ كـ PDF (تم تأكيد هذا السبب فعلياً بالاختبار)
-    if (tbody.rows.length >= ROWS_PER_PAGE) {
-      const emptyRow = Array.from(tbody.rows).find(row =>
-        Array.from(row.querySelectorAll('.table-input')).every(inp => !inp.value.trim())
-      );
-      if (emptyRow) {
-        // يوجد صف فارغ جاهز أصلاً ضمن الصفحة الحالية، فقط انتقل إليه بدل إنشاء صفحة/صف جديد
-        const firstInput = emptyRow.querySelector('.table-input');
-        if (firstInput) setActiveInput(firstInput);
-        return;
-      }
-      // كل صفوف الصفحة الحالية ممتلئة فعلاً ببيانات: أنشئ صفحة جديدة (تأتي جاهزة بـ 15 صفاً فارغاً)
-      const newPage = addNewPage();
-      activeTable = newPage.querySelector('table');
-      return;
-    }
-
+    const tbody = activeTable.querySelector('tbody');
     const newRow = tbody.insertRow();
     newRow.setAttribute('onclick', 'selectRow(this,event)');
     const cellM = newRow.insertCell();
