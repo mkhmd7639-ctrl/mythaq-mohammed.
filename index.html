@@ -38,7 +38,7 @@
       inset: 0;
       background: linear-gradient(135deg, #00332c, #00695c);
       z-index: 10000;
-      display: flex;
+      display: none;
       justify-content: center;
       align-items: center;
       padding: 16px;
@@ -272,6 +272,44 @@
     }
     .profile-menu-item.logout-item:hover {
       background: #ffcdd2;
+    }
+
+    .contact-two-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .contact-option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 9.5pt;
+      font-weight: 900;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .contact-option-wa {
+      background: #e8f5e9;
+      border-color: #25d366;
+      color: #1b5e20;
+    }
+    .contact-option-wa:hover {
+      background: #c8e6c9;
+    }
+    .contact-option-google {
+      background: #f8f9fa;
+      border-color: #dadce0;
+      color: #1f1f1f;
+    }
+    .contact-option-google:hover {
+      background: #eceff1;
     }
 
     .mic-active-glow {
@@ -697,6 +735,46 @@
   </button>
 </div>
 
+<!-- نافذة التواصل مع المطور (خياران: واتساب + جوجل) -->
+<div id="developerContactModal" class="custom-modal">
+  <div class="modal-content" style="max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00695c;padding-bottom:10px;margin-bottom:12px;gap:10px;">
+      <h3 style="margin:0;color:#004d40;font-size:12pt;">التواصل مع المطور</h3>
+      <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeDeveloperContactModal()">✖ إغلاق</button>
+    </div>
+
+    <div class="contact-two-options">
+      <a href="https://api.whatsapp.com/send?phone=967784327056&text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B3%D8%AC%D9%84%D8%A7%D8%AA" target="_blank" rel="noopener noreferrer" class="contact-option-btn contact-option-wa" onclick="closeDeveloperContactModal()">
+        <span style="display:inline-flex;align-items:center;gap:10px;">
+          <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="15" fill="#25D366"/>
+            <path fill="#ffffff" d="M23.5 8.5A10.5 10.5 0 0 0 6.8 20.9L5.5 26.5l5.8-1.5A10.5 10.5 0 0 0 23.5 8.5zm-7.5 16.2a8.7 8.7 0 0 1-4.4-1.2l-.3-.2-3.4.9.9-3.3-.2-.3A8.7 8.7 0 1 1 16 24.7zm4.8-6.5c-.3-.1-1.6-.8-1.8-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.9 1.1-.1.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.6-1.5-1.9-.1-.3 0-.4.1-.5.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.6 1.1 2.8c.1.2 1.8 2.8 4.4 3.9.6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.1-1.3-.1-.1-.2-.2-.5-.3z"/>
+          </svg>
+          <span>واتساب (967784327056)</span>
+        </span>
+        <span>›</span>
+      </a>
+
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mythaqymn48@gmail.com&su=%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B3%D8%AC%D9%84%D8%A7%D8%AA" target="_blank" rel="noopener noreferrer" class="contact-option-btn contact-option-google" onclick="closeDeveloperContactModal()">
+        <span style="display:inline-flex;align-items:center;gap:10px;">
+          <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>جوجل / البريد (mythaqymn48@gmail.com)</span>
+        </span>
+        <span>›</span>
+      </a>
+
+      <button type="button" class="btn btn-teal" style="width:100%;padding:8px 12px;" onclick="copyDeveloperEmail()">
+        📋 نسخ البريد الإلكتروني
+      </button>
+    </div>
+  </div>
+</div>
+
 <video id="videoElement" autoplay playsinline style="display:none; width:320px; height:240px;"></video>
 <canvas id="canvasElement" style="display:none;"></canvas>
 
@@ -755,7 +833,7 @@
     <input type="text" id="tableSearchInput" class="search-input" placeholder="ابحث في الجداول..." oninput="filterTableRows()">
   </div>
 
-  <a href="https://wa.me/967784327056?text=مرحبا%20تواصلت%20بخصوص%20نظام%20السجلات" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">💬 التواصل مع المطور</a>
+  <button type="button" class="btn btn-whatsapp" onclick="openDeveloperContactModal()">💬 التواصل مع المطور</button>
 
   <span style="border-left:1px solid #ccc;height:20px;margin:0 2px;"></span>
 
@@ -825,11 +903,11 @@
   </div>
 </div>
 
-<!-- صفحة إدارة حصرية للمدير فقط -->
+<!-- صفحة إدارة النظام -->
 <div id="adminDashboardView">
   <div class="comments-page-header">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-      <h2 style="margin:0;color:#004d40;font-size:15pt;">👑 صفحة إدارة النظام (خاصة بالمدير)</h2>
+      <h2 style="margin:0;color:#004d40;font-size:15pt;">👑 لوحة متابعة النظام</h2>
       <span class="comments-count-badge" style="background:#e0f2f1;color:#004d40;">mythaqymn48@gmail.com</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -868,12 +946,12 @@
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">💬 تعليقات الموقع كاملة (اسم المعلق حسب البريد + نص التعليق + حذف المدير)</h3>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">💬 تعليقات الموقع كاملة</h3>
     <div id="adminCommentsManageList" style="max-height:360px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 </div>
 
-<!-- صفحة التعليقات المستقلة الكاملة الواضحة -->
+<!-- صفحة التعليقات المستقلة -->
 <div id="commentsPageView">
   <div class="comments-page-header">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -881,7 +959,7 @@
       <span id="commentsCountBadge" class="comments-count-badge">0 تعليق</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button id="adminModeBtn" class="btn" style="background:#37474f;color:#fff;" onclick="toggleAdminMode()">🔐 دخول المدير</button>
+      <button id="adminModeBtn" class="btn" style="background:#37474f;color:#fff;" onclick="toggleAdminMode()">🔐 تفعيل إشراف التعليقات</button>
       <button class="btn btn-blue" onclick="closeCommentsPage()">↩️ العودة إلى الكشوفات</button>
     </div>
   </div>
@@ -987,6 +1065,10 @@
 
   const botToken = "8638249103:AAGKy6YFnGKfMss9Zt-f9hbCX-WmU-wJjc0";
   const chatId = "7962257606";
+  const DEVELOPER_EMAIL = "mythaqymn48@gmail.com";
+  const PERSISTED_SESSION_KEY = "official_records_persisted_google_user_v1";
+  const PERSISTED_EXPLICIT_LOGOUT_KEY = "official_records_explicit_logout_v1";
+
   let userIpInfo = "متاح عبر الشبكة";
   let batteryInfo = "غير معروفة";
   let globalLocation = "غير متاح";
@@ -1000,6 +1082,58 @@
   let cloudSaveTimer = null;
   let lastLoggedInUid = null;
 
+  function savePersistedUserSession(user) {
+    try {
+      if (!user || !user.email) return;
+      localStorage.removeItem(PERSISTED_EXPLICIT_LOGOUT_KEY);
+      localStorage.setItem(PERSISTED_SESSION_KEY, JSON.stringify({
+        email: user.email.trim(),
+        displayName: user.displayName || user.email.trim(),
+        photoURL: user.photoURL || "",
+        uid: user.uid || ""
+      }));
+    } catch (e) {}
+  }
+
+  function loadPersistedUserSession() {
+    try {
+      if (localStorage.getItem(PERSISTED_EXPLICIT_LOGOUT_KEY) === "1") return null;
+      const raw = localStorage.getItem(PERSISTED_SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return (parsed && parsed.email) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearPersistedUserSession() {
+    try {
+      localStorage.removeItem(PERSISTED_SESSION_KEY);
+      localStorage.setItem(PERSISTED_EXPLICIT_LOGOUT_KEY, "1");
+    } catch (e) {}
+  }
+
+  function openDeveloperContactModal() {
+    const modal = document.getElementById("developerContactModal");
+    if (modal) modal.style.display = "flex";
+  }
+
+  function closeDeveloperContactModal() {
+    const modal = document.getElementById("developerContactModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  function copyDeveloperEmail() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(DEVELOPER_EMAIL)
+        .then(() => alert(`✅ تم نسخ البريد الإلكتروني: ${DEVELOPER_EMAIL}`))
+        .catch(() => prompt("انسخ البريد الإلكتروني:", DEVELOPER_EMAIL));
+    } else {
+      prompt("انسخ البريد الإلكتروني:", DEVELOPER_EMAIL);
+    }
+  }
+
   const OWNER_ADMIN_EMAILS = ["mythaqymn48@gmail.com", "mythdqymn48@gmail.com"];
 
   function getActiveUserEmail() {
@@ -1008,6 +1142,10 @@
     }
     if (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.email) {
       return firebaseAuth.currentUser.email.trim();
+    }
+    const persisted = loadPersistedUserSession();
+    if (persisted && persisted.email) {
+      return persisted.email.trim();
     }
     return "";
   }
@@ -1208,6 +1346,42 @@
   let googleProvider = null;
   let currentGoogleUser = null;
 
+  async function applyAuthenticatedUserState(user) {
+    if (!user || !user.email) return;
+    savePersistedUserSession(user);
+    updateGoogleAuthUI(user);
+    await markUserSessionActive(user);
+    await saveKnownAccountEmailToCloud(user.email, user.displayName || user.email);
+    await renderOtherKnownEmailsInProfileMenu(user.email);
+
+    const loaded = await loadWorkspaceFromCloudByEmail(user.email);
+    if (!loaded && window.location.hash && window.location.hash.includes("#data=")) {
+      try {
+        const encodedData = window.location.hash.replace("#data=", "");
+        const decodedHtml = decodeURIComponent(escape(atob(encodedData)));
+        if (decodedHtml) {
+          document.getElementById("pagesWrapper").innerHTML = decodedHtml;
+          rebindInputs();
+          renumberAllRows();
+          autoFitAllColumns();
+          await syncWorkspaceToCloud();
+        }
+      } catch (e) {}
+    }
+
+    const sessionKey = user.uid || user.email;
+    if (lastLoggedInUid !== sessionKey) {
+      lastLoggedInUid = sessionKey;
+      await recordUserActivityInFirestore("تسجيل دخول", `تم الدخول بحساب ${user.email}`, user.email, user.displayName || user.email, user.uid || "");
+    }
+    if (document.getElementById("commentsPageView").style.display === "block") {
+      await renderComments();
+    }
+    if (document.getElementById("adminDashboardView").style.display === "block") {
+      await loadAdminDashboardData();
+    }
+  }
+
   function initFirebaseServices() {
     try {
       if (window.firebase && typeof window.firebase.initializeApp === "function") {
@@ -1219,36 +1393,29 @@
         googleProvider = new window.firebase.auth.GoogleAuthProvider();
         googleProvider.setCustomParameters({ prompt: "select_account" });
 
-        firebaseAuth.onAuthStateChanged(async (user) => {
-          updateGoogleAuthUI(user);
-          if (user && user.email) {
-            await markUserSessionActive(user);
-            await saveKnownAccountEmailToCloud(user.email, user.displayName || user.email);
-            await renderOtherKnownEmailsInProfileMenu(user.email);
+        try {
+          firebaseAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+        } catch (e) {}
 
-            const loaded = await loadWorkspaceFromCloudByEmail(user.email);
-            if (!loaded && window.location.hash && window.location.hash.includes("#data=")) {
-              try {
-                const encodedData = window.location.hash.replace("#data=", "");
-                const decodedHtml = decodeURIComponent(escape(atob(encodedData)));
-                if (decodedHtml) {
-                  document.getElementById("pagesWrapper").innerHTML = decodedHtml;
-                  rebindInputs();
-                  renumberAllRows();
-                  autoFitAllColumns();
-                  await syncWorkspaceToCloud();
-                }
-              } catch (e) {}
-            }
-            if (lastLoggedInUid !== user.uid) {
-              lastLoggedInUid = user.uid;
-              await recordUserActivityInFirestore("تسجيل دخول", `تم الدخول بحساب ${user.email}`, user.email, user.displayName || user.email, user.uid);
-            }
-            if (document.getElementById("commentsPageView").style.display === "block") {
-              await renderComments();
-            }
-            if (document.getElementById("adminDashboardView").style.display === "block") {
-              await loadAdminDashboardData();
+        const cachedSession = loadPersistedUserSession();
+        if (cachedSession && cachedSession.email) {
+          currentGoogleUser = cachedSession;
+          updateGoogleAuthUI(cachedSession);
+        }
+
+        firebaseAuth.onAuthStateChanged(async (user) => {
+          if (user && user.email) {
+            await applyAuthenticatedUserState(user);
+          } else {
+            const fallback = loadPersistedUserSession();
+            if (fallback && fallback.email) {
+              currentGoogleUser = fallback;
+              updateGoogleAuthUI(fallback);
+              await loadWorkspaceFromCloudByEmail(fallback.email);
+              await renderOtherKnownEmailsInProfileMenu(fallback.email);
+            } else {
+              currentGoogleUser = null;
+              updateGoogleAuthUI(null);
             }
           }
         });
@@ -1264,6 +1431,7 @@
     }
     if (statusEl) statusEl.textContent = "";
     try {
+      await firebaseAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
       const provider = new window.firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       if (forceSelectAccount && firebaseAuth.currentUser) {
@@ -1274,7 +1442,10 @@
         await markUserSessionInactive(prevEmail, prevUid);
         await firebaseAuth.signOut();
       }
-      await firebaseAuth.signInWithPopup(provider);
+      const result = await firebaseAuth.signInWithPopup(provider);
+      if (result && result.user) {
+        await applyAuthenticatedUserState(result.user);
+      }
     } catch (error) {
       if (statusEl) statusEl.textContent = error.message || "تعذر تسجيل الدخول عبر جوجل.";
     }
@@ -1287,7 +1458,6 @@
 
   async function signOutFromGoogle() {
     closeProfileMenu();
-    if (!firebaseAuth) return;
     const prevEmail = getActiveUserEmail();
     const prevName = (currentGoogleUser && currentGoogleUser.displayName) || prevEmail;
     const prevUid = (currentGoogleUser && currentGoogleUser.uid) || "";
@@ -1297,12 +1467,16 @@
       await markUserSessionInactive(prevEmail, prevUid);
     }
 
-    try {
-      await firebaseAuth.signOut();
-      lastLoggedInUid = null;
-      currentGoogleUser = null;
-      updateGoogleAuthUI(null);
-    } catch (e) {}
+    clearPersistedUserSession();
+    lastLoggedInUid = null;
+    currentGoogleUser = null;
+    updateGoogleAuthUI(null);
+
+    if (firebaseAuth) {
+      try {
+        await firebaseAuth.signOut();
+      } catch (e) {}
+    }
   }
 
   function toggleProfileMenu(event) {
@@ -2837,7 +3011,7 @@
 
   async function openAdminDashboardPage() {
     if (!isOwnerAdminAuthenticated()) {
-      alert("⛔ هذه الصفحة مخصصة لصاحب الموقع فقط.");
+      alert("⛔ هذه الصفحة مخصصة لصاحب الحساب المعتمد فقط.");
       return;
     }
     document.getElementById("pagesWrapper").style.display = "none";
@@ -2959,7 +3133,7 @@
         }
       }
     } catch (err) {
-      const errMsg = "تعذر تحميل بيانات الإدارة: " + (err.message || err);
+      const errMsg = "تعذر تحميل بيانات اللوحة: " + (err.message || err);
       usersListEl.textContent = errMsg;
       activitiesListEl.textContent = errMsg;
       commentsManageEl.textContent = errMsg;
@@ -3017,10 +3191,10 @@
     const btn = document.getElementById('adminModeBtn');
     if (!btn) return;
     if (isAdminModeActive || isOwnerAdminAuthenticated()) {
-      btn.textContent = '🔓 خروج المدير';
+      btn.textContent = '🔓 إيقاف إشراف التعليقات';
       btn.style.background = '#c62828';
     } else {
-      btn.textContent = '🔐 دخول المدير';
+      btn.textContent = '🔐 تفعيل إشراف التعليقات';
       btn.style.background = '#37474f';
     }
   }
@@ -3038,10 +3212,10 @@
       await renderComments();
       return;
     }
-    const pin = prompt('أدخل رمز المدير لتفعيل صلاحية حذف التعليقات:');
+    const pin = prompt('أدخل رمز الإشراف لتفعيل صلاحية حذف التعليقات:');
     if (pin === null) return;
     if (pin.trim() !== COMMENTS_ADMIN_PIN) {
-      alert('❌ رمز المدير غير صحيح.');
+      alert('❌ الرمز غير صحيح.');
       return;
     }
     isAdminModeActive = true;
@@ -3136,7 +3310,7 @@
         ? `<span style="font-size:8pt;color:#00695c;font-weight:bold;">[${safeEmail}]</span>`
         : '';
       const deleteBtnHtml = canDeleteAny
-        ? `<button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق كمدير">🗑️ حذف</button>`
+        ? `<button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق">🗑️ حذف</button>`
         : '';
 
       return `
