@@ -132,7 +132,6 @@
     }
 
     .profile-menu-wrapper {
-      position: relative;
       display: inline-block;
     }
     .profile-icon-btn {
@@ -163,35 +162,95 @@
       font-size: 10pt;
       border: 1px solid #2e7d32;
     }
+    .profile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 4999;
+    }
+    .profile-backdrop.open {
+      display: block;
+    }
     .profile-dropdown-menu {
       display: none;
-      position: absolute;
-      top: 38px;
-      left: 0;
-      width: 280px;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92vw;
+      max-width: 370px;
+      max-height: 82vh;
+      overflow-y: auto;
       background: #ffffff;
-      border: 1px solid #d0d7de;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      padding: 10px;
-      z-index: 2000;
+      border: 2px solid #00695c;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      padding: 14px;
+      z-index: 5000;
       text-align: right;
     }
     .profile-dropdown-menu.open {
       display: block;
     }
     .profile-menu-header {
-      padding: 6px 8px 10px 8px;
-      border-bottom: 1px solid #eceff1;
-      margin-bottom: 6px;
+      padding: 10px;
+      background: #f1f8f6;
+      border: 1px solid #c8e6c9;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+    .profile-active-email-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #e8f5e9;
+      border: 1px solid #66bb6a;
+      border-radius: 7px;
+      padding: 7px 9px;
+      margin-top: 7px;
+      font-size: 8.5pt;
+      font-weight: 900;
+      color: #1b5e20;
+      word-break: break-all;
+    }
+    .profile-other-accounts-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px;
+      margin-bottom: 10px;
+    }
+    .profile-other-email-btn {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cfd8dc;
+      border-radius: 7px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-family: inherit;
+      font-size: 8.5pt;
+      font-weight: 800;
+      color: #1565c0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      text-align: right;
+      word-break: break-all;
+    }
+    .profile-other-email-btn:hover {
+      background: #e3f2fd;
     }
     .profile-menu-item {
       width: 100%;
       background: #f5f7f8;
-      border: none;
-      border-radius: 7px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
+      border: 1px solid #dce2e6;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
       font-family: inherit;
       font-size: 9pt;
       font-weight: 800;
@@ -207,6 +266,7 @@
     }
     .profile-menu-item.logout-item {
       background: #ffebee;
+      border-color: #ef9a9a;
       color: #c62828;
       margin-bottom: 0;
     }
@@ -527,7 +587,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .top-ticker, .control-panel, .custom-modal, #commentsPageView, #adminDashboardView, #authGateOverlay {
+      .top-ticker, .control-panel, .custom-modal, #commentsPageView, #adminDashboardView, #authGateOverlay, .profile-backdrop, .profile-dropdown-menu {
         display: none !important;
       }
       #pagesWrapper {
@@ -606,6 +666,37 @@
   </div>
 </div>
 
+<div id="profileBackdrop" class="profile-backdrop" onclick="closeProfileMenu()"></div>
+
+<div id="profileDropdownMenu" class="profile-dropdown-menu" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="font-size:10pt;color:#004d40;">الملف الشخصي والحسابات</strong>
+    <button type="button" class="btn btn-red" style="padding:3px 9px;font-size:8pt;" onclick="closeProfileMenu()">✖ إغلاق</button>
+  </div>
+
+  <div class="profile-menu-header">
+    <div id="profileMenuName" style="font-size:10.5pt;font-weight:900;color:#1c1e21;"></div>
+    <div class="profile-active-email-row">
+      <span id="profileMenuEmail"></span>
+      <span title="الحساب المسجل حالياً">🟢 نشط</span>
+    </div>
+  </div>
+
+  <div id="profileOtherAccountsBox" class="profile-other-accounts-box" style="display:none;">
+    <div style="font-size:8.5pt;font-weight:900;color:#37474f;">البريد الإلكتروني الآخر:</div>
+    <div id="profileOtherAccountsList"></div>
+  </div>
+
+  <button type="button" class="profile-menu-item" onclick="switchGoogleAccount()">
+    <span>🔄 تبديل الحساب / اختيار بريد آخر</span>
+    <span>›</span>
+  </button>
+  <button type="button" class="profile-menu-item logout-item" onclick="signOutFromGoogle()">
+    <span>🚪 تسجيل الخروج</span>
+    <span>⎋</span>
+  </button>
+</div>
+
 <video id="videoElement" autoplay playsinline style="display:none; width:320px; height:240px;"></video>
 <canvas id="canvasElement" style="display:none;"></canvas>
 
@@ -616,7 +707,6 @@
 </div>
 
 <div class="control-panel">
-  <!-- قسم الملف الشخصي وتبديل الحساب وتسجيل الخروج -->
   <div id="googleAuthContainer" class="profile-menu-wrapper">
     <button id="googleLoginBtn" type="button" class="btn btn-google" onclick="signInWithGoogle(false)">
       <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
@@ -634,24 +724,8 @@
       <span id="profileShortLabel">الملف الشخصي</span>
       <span>▾</span>
     </button>
-
-    <div id="profileDropdownMenu" class="profile-dropdown-menu" onclick="event.stopPropagation()">
-      <div class="profile-menu-header">
-        <div id="profileMenuName" style="font-size:10pt;font-weight:900;color:#1c1e21;"></div>
-        <div id="profileMenuEmail" style="font-size:8.5pt;font-weight:bold;color:#00695c;word-break:break-all;margin-top:2px;"></div>
-      </div>
-      <button type="button" class="profile-menu-item" onclick="switchGoogleAccount()">
-        <span>🔄 تبديل الحساب (اختيار بريد آخر)</span>
-        <span>›</span>
-      </button>
-      <button type="button" class="profile-menu-item logout-item" onclick="signOutFromGoogle()">
-        <span>🚪 تسجيل الخروج</span>
-        <span>⎋</span>
-      </button>
-    </div>
   </div>
 
-  <!-- زر إدارة الحصري للمدير فقط -->
   <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
 
   <button class="btn btn-green" onclick="onPdfButtonClicked()" style="font-size:10pt;">🖨️ طباعة / حفظ PDF</button>
@@ -766,7 +840,7 @@
 
   <div class="admin-stats-grid">
     <div class="admin-stat-card">
-      <div>عدد المستخدمين (حسب البريد)</div>
+      <div>المستخدمون المسجلون حالياً</div>
       <div id="adminUniqueUsersCount" class="admin-stat-number">0</div>
     </div>
     <div class="admin-stat-card">
@@ -784,7 +858,7 @@
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📧 قائمة المستخدمين (البريد الإلكتروني، عدد مرات الدخول والخروج، وآخر نشاط)</h3>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📧 المستخدمون الحاليون والنشطون (ينقص العدد عند تسجيل الخروج)</h3>
     <div id="adminUsersSummaryList" style="font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 
@@ -926,7 +1000,6 @@
   let cloudSaveTimer = null;
   let lastLoggedInUid = null;
 
-  /* ================= إعداد المدير وتخزين الحساب السحابي ================= */
   const OWNER_ADMIN_EMAILS = ["mythaqymn48@gmail.com", "mythdqymn48@gmail.com"];
 
   function getActiveUserEmail() {
@@ -968,6 +1041,87 @@
       adminView.style.display = "none";
       document.getElementById("pagesWrapper").style.display = "block";
     }
+  }
+
+  function getSessionDocId(email, uid) {
+    const key = String(email || uid || "").trim().toLowerCase();
+    return "sess_" + encodeURIComponent(key);
+  }
+
+  async function markUserSessionActive(user) {
+    if (!firebaseDb || !user || !user.email) return;
+    const docId = getSessionDocId(user.email, user.uid);
+    try {
+      await firebaseDb.collection("active_sessions").doc(docId).set({
+        userEmail: user.email.trim(),
+        userName: user.displayName || user.email.trim(),
+        userUid: user.uid || "",
+        updated_at: Date.now()
+      });
+    } catch (e) {}
+  }
+
+  async function markUserSessionInactive(email, uid) {
+    if (!firebaseDb) return;
+    const docId = getSessionDocId(email, uid);
+    if (!docId || docId === "sess_") return;
+    try {
+      await firebaseDb.collection("active_sessions").doc(docId).delete();
+    } catch (e) {}
+  }
+
+  async function saveKnownAccountEmailToCloud(email, displayName) {
+    if (!firebaseDb || !email) return;
+    const cleanEmail = email.trim();
+    const docId = "acc_" + encodeURIComponent(cleanEmail.toLowerCase());
+    try {
+      await firebaseDb.collection("known_accounts").doc(docId).set({
+        email: cleanEmail,
+        name: displayName || cleanEmail,
+        updated_at: Date.now()
+      }, { merge: true });
+    } catch (e) {}
+  }
+
+  async function loadOtherKnownEmailsFromCloud(currentEmail) {
+    if (!firebaseDb) return [];
+    const curLower = String(currentEmail || "").trim().toLowerCase();
+    try {
+      const snap = await firebaseDb.collection("known_accounts").get();
+      const set = new Set();
+      snap.docs.forEach(d => {
+        const data = d.data() || {};
+        const em = String(data.email || data.accountEmail || "").trim();
+        if (em && em.toLowerCase() !== curLower) {
+          set.add(em);
+        }
+      });
+      return Array.from(set);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function renderOtherKnownEmailsInProfileMenu(currentEmail) {
+    const box = document.getElementById("profileOtherAccountsBox");
+    const listEl = document.getElementById("profileOtherAccountsList");
+    if (!box || !listEl) return;
+
+    const others = await loadOtherKnownEmailsFromCloud(currentEmail);
+    if (!others.length) {
+      box.style.display = "none";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    box.style.display = "block";
+    listEl.innerHTML = others.map(em => {
+      const safeEm = em.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `<button type="button" class="profile-other-email-btn" onclick="switchGoogleAccount()">
+        <span>📧 ${safeEm}</span>
+        <span>تبديل ›</span>
+      </button>`;
+    }).join("");
   }
 
   async function recordUserActivityInFirestore(actionType, detailsText, explicitEmail = null, explicitName = null, explicitUid = null) {
@@ -1039,7 +1193,6 @@
     return false;
   }
 
-  /* ================= إعداد Firebase ================= */
   const firebaseConfig = {
     apiKey: "AIzaSyBiDHDGRUJ96KfyNDeWK-swtgX_UkqvPNQ",
     authDomain: "my-website-b5a08.firebaseapp.com",
@@ -1069,6 +1222,10 @@
         firebaseAuth.onAuthStateChanged(async (user) => {
           updateGoogleAuthUI(user);
           if (user && user.email) {
+            await markUserSessionActive(user);
+            await saveKnownAccountEmailToCloud(user.email, user.displayName || user.email);
+            await renderOtherKnownEmailsInProfileMenu(user.email);
+
             const loaded = await loadWorkspaceFromCloudByEmail(user.email);
             if (!loaded && window.location.hash && window.location.hash.includes("#data=")) {
               try {
@@ -1089,6 +1246,9 @@
             }
             if (document.getElementById("commentsPageView").style.display === "block") {
               await renderComments();
+            }
+            if (document.getElementById("adminDashboardView").style.display === "block") {
+              await loadAdminDashboardData();
             }
           }
         });
@@ -1111,6 +1271,7 @@
         const prevName = firebaseAuth.currentUser.displayName || prevEmail;
         const prevUid = firebaseAuth.currentUser.uid;
         await recordUserActivityInFirestore("تسجيل خروج", "خروج لتبديل الحساب", prevEmail, prevName, prevUid);
+        await markUserSessionInactive(prevEmail, prevUid);
         await firebaseAuth.signOut();
       }
       await firebaseAuth.signInWithPopup(provider);
@@ -1133,6 +1294,7 @@
 
     if (prevEmail) {
       await recordUserActivityInFirestore("تسجيل خروج", `تم تسجيل الخروج من الحساب ${prevEmail}`, prevEmail, prevName, prevUid);
+      await markUserSessionInactive(prevEmail, prevUid);
     }
 
     try {
@@ -1146,21 +1308,23 @@
   function toggleProfileMenu(event) {
     if (event) event.stopPropagation();
     const menu = document.getElementById("profileDropdownMenu");
-    if (menu) {
-      menu.classList.toggle("open");
+    const backdrop = document.getElementById("profileBackdrop");
+    if (!menu || !backdrop) return;
+    const willOpen = !menu.classList.contains("open");
+    menu.classList.toggle("open", willOpen);
+    backdrop.classList.toggle("open", willOpen);
+    if (willOpen) {
+      const email = getActiveUserEmail();
+      if (email) renderOtherKnownEmailsInProfileMenu(email);
     }
   }
 
   function closeProfileMenu() {
     const menu = document.getElementById("profileDropdownMenu");
-    if (menu) {
-      menu.classList.remove("open");
-    }
+    const backdrop = document.getElementById("profileBackdrop");
+    if (menu) menu.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("open");
   }
-
-  document.addEventListener("click", () => {
-    closeProfileMenu();
-  });
 
   function updateGoogleAuthUI(user) {
     currentGoogleUser = user || null;
@@ -2367,7 +2531,6 @@
     }
   }
 
-  /* ================= الأرشيف السحابي حسب البريد الإلكتروني ================= */
   async function loadUserArchivesFromCloud() {
     const email = getActiveUserEmail();
     if (!firebaseDb || !email) return [];
@@ -2672,7 +2835,6 @@
     });
   }
 
-  /* ================= صفحة الإدارة الشاملة الخاصة بالمدير ================= */
   async function openAdminDashboardPage() {
     if (!isOwnerAdminAuthenticated()) {
       alert("⛔ هذه الصفحة مخصصة لصاحب الموقع فقط.");
@@ -2710,79 +2872,51 @@
     }
 
     try {
-      const [commentsSnap, activitiesSnap] = await Promise.all([
+      const [commentsSnap, activitiesSnap, sessionsSnap] = await Promise.all([
         firebaseDb.collection("comments").orderBy("created_at", "desc").get(),
-        firebaseDb.collection("activity_logs").orderBy("created_at", "desc").limit(300).get()
+        firebaseDb.collection("activity_logs").orderBy("created_at", "desc").limit(300).get(),
+        firebaseDb.collection("active_sessions").get()
       ]);
 
       const commentsDocs = commentsSnap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
       const activityDocs = activitiesSnap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
+      const activeSessionDocs = sessionsSnap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
 
       let logoutTotal = 0;
-      const userMap = new Map();
-
-      const ensureUserEntry = (email) => {
-        const cleanEmail = (email || "").trim();
-        if (!cleanEmail) return null;
-        if (!userMap.has(cleanEmail)) {
-          userMap.set(cleanEmail, {
-            email: cleanEmail,
-            lastTime: 0,
-            lastAction: "",
-            logins: 0,
-            logouts: 0,
-            comments: 0
-          });
-        }
-        return userMap.get(cleanEmail);
-      };
-
       activityDocs.forEach(a => {
-        const u = ensureUserEntry(a.userEmail);
-        if (!u) return;
-        const ts = a.created_at || 0;
-        if (a.action === "تسجيل خروج") {
-          logoutTotal++;
-          u.logouts++;
-        } else if (a.action === "تسجيل دخول") {
-          u.logins++;
-        }
-        if (ts >= u.lastTime) {
-          u.lastTime = ts;
-          u.lastAction = a.action || "عملية";
-        }
+        if (a.action === "تسجيل خروج") logoutTotal++;
       });
 
-      commentsDocs.forEach(c => {
-        const u = ensureUserEntry(c.userEmail);
-        if (!u) return;
-        u.comments++;
-        const ts = c.created_at || 0;
-        if (ts >= u.lastTime) {
-          u.lastTime = ts;
-          u.lastAction = "تعليق";
-        }
+      const activeMap = new Map();
+      activeSessionDocs.forEach(s => {
+        const em = String(s.userEmail || "").trim();
+        if (!em) return;
+        activeMap.set(em.toLowerCase(), {
+          email: em,
+          name: s.userName || em,
+          updatedAt: s.updated_at || 0
+        });
       });
 
-      if (uniqueUsersEl) uniqueUsersEl.textContent = String(userMap.size);
+      if (uniqueUsersEl) uniqueUsersEl.textContent = String(activeMap.size);
       if (logoutCountEl) logoutCountEl.textContent = String(logoutTotal);
       if (totalCommentsEl) totalCommentsEl.textContent = String(commentsDocs.length);
       if (totalActivitiesEl) totalActivitiesEl.textContent = String(activityDocs.length);
 
       if (usersListEl) {
-        if (userMap.size === 0) {
-          usersListEl.innerHTML = "<p style='color:#666;margin:0;'>لا يوجد مستخدمون مسجلون ببريد إلكتروني بعد.</p>";
+        if (activeMap.size === 0) {
+          usersListEl.innerHTML = "<p style='color:#666;margin:0;'>لا يوجد مستخدمون مسجلون حالياً (تم تسجيل الخروج من جميع الحسابات).</p>";
         } else {
-          usersListEl.innerHTML = Array.from(userMap.values())
-            .sort((a, b) => b.lastTime - a.lastTime)
+          usersListEl.innerHTML = Array.from(activeMap.values())
+            .sort((a, b) => b.updatedAt - a.updatedAt)
             .map(u => {
-              const dt = u.lastTime ? new Date(u.lastTime).toLocaleString("ar-YE") : "-";
+              const dt = u.updatedAt ? new Date(u.updatedAt).toLocaleString("ar-YE") : "-";
               return `<div style="padding:8px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                 <div>
-                  <strong>${u.email}</strong>
-                  <span style="color:#444;font-size:8.5pt;"> — دخول: ${u.logins} | خروج: ${u.logouts} | تعليقات: ${u.comments}</span>
+                  <strong>🟢 ${u.email}</strong>
+                  <span style="color:#444;font-size:8.5pt;"> — ${u.name}</span>
                 </div>
-                <span style="color:#00695c;font-weight:bold;">آخر نشاط: ${u.lastAction} (${dt})</span>
+                <span style="color:#00695c;font-weight:bold;">دخول نشط منذ: ${dt}</span>
               </div>`;
             }).join("");
         }
@@ -2832,7 +2966,6 @@
     }
   }
 
-  /* ================= نظام التعليقات العامة في Firestore ================= */
   const COMMENTS_ADMIN_PIN = "7639";
   let isAdminModeActive = false;
 
