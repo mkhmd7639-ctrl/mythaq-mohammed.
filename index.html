@@ -130,25 +130,90 @@
       background: #f8f9fa;
       filter: none;
     }
-    .google-user-box {
+
+    .profile-menu-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .profile-icon-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: #e8f5e9;
-      border: 1px solid #a5d6a7;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 8.5pt;
-      font-weight: bold;
+      border: 1px solid #2e7d32;
       color: #1b5e20;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 8.5pt;
+      font-weight: 800;
     }
-    .google-user-avatar {
-      width: 24px;
-      height: 24px;
+    .profile-avatar-circle {
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       object-fit: cover;
+      background: #00695c;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 10pt;
       border: 1px solid #2e7d32;
     }
+    .profile-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 38px;
+      left: 0;
+      width: 280px;
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      padding: 10px;
+      z-index: 2000;
+      text-align: right;
+    }
+    .profile-dropdown-menu.open {
+      display: block;
+    }
+    .profile-menu-header {
+      padding: 6px 8px 10px 8px;
+      border-bottom: 1px solid #eceff1;
+      margin-bottom: 6px;
+    }
+    .profile-menu-item {
+      width: 100%;
+      background: #f5f7f8;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-family: inherit;
+      font-size: 9pt;
+      font-weight: 800;
+      color: #1c1e21;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: right;
+    }
+    .profile-menu-item:hover {
+      background: #e3f2fd;
+    }
+    .profile-menu-item.logout-item {
+      background: #ffebee;
+      color: #c62828;
+      margin-bottom: 0;
+    }
+    .profile-menu-item.logout-item:hover {
+      background: #ffcdd2;
+    }
+
     .mic-active-glow {
       animation: pulse-mic 1.2s infinite;
     }
@@ -430,7 +495,7 @@
     }
     .admin-stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -524,12 +589,11 @@
 </head>
 <body>
 
-<!-- شاشة تسجيل الدخول الإجبارية عند فتح الرابط أولاً -->
 <div id="authGateOverlay">
   <div class="auth-gate-card">
     <h2 style="margin:0 0 8px 0;color:#004d40;font-size:15pt;">نظام إدارة السجلات والأرشيف الرسمي</h2>
-    <p style="margin:0 0 18px 0;color:#555;font-size:9.5pt;line-height:1.6;">يرجى تسجيل الدخول بحساب جوجل أولاً للوصول إلى النظام وحفظ أعمالك ببريدك الإلكتروني.</p>
-    <button type="button" class="btn btn-google" style="width:100%;padding:10px 14px;font-size:10pt;" onclick="signInWithGoogle()">
+    <p style="margin:0 0 18px 0;color:#555;font-size:9.5pt;line-height:1.6;">يرجى تسجيل الدخول بحساب جوجل للوصول إلى النظام وحفظ واسترجاع بياناتك عبر بريدك الإلكتروني من أي جهاز.</p>
+    <button type="button" class="btn btn-google" style="width:100%;padding:10px 14px;font-size:10pt;" onclick="signInWithGoogle(false)">
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
@@ -552,9 +616,9 @@
 </div>
 
 <div class="control-panel">
-  <!-- قسم تسجيل الدخول الحصري عبر حساب جوجل -->
-  <div id="googleAuthContainer">
-    <button id="googleLoginBtn" type="button" class="btn btn-google" onclick="signInWithGoogle()">
+  <!-- قسم الملف الشخصي وتبديل الحساب وتسجيل الخروج -->
+  <div id="googleAuthContainer" class="profile-menu-wrapper">
+    <button id="googleLoginBtn" type="button" class="btn btn-google" onclick="signInWithGoogle(false)">
       <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
@@ -563,10 +627,27 @@
       </svg>
       <span>تسجيل الدخول بحساب جوجل</span>
     </button>
-    <div id="googleUserInfo" class="google-user-box" style="display:none;">
-      <img id="googleUserAvatar" class="google-user-avatar" src="" alt="صورة الحساب" style="display:none;">
-      <span id="googleUserName"></span>
-      <button type="button" class="btn btn-red" style="padding:3px 8px;font-size:8pt;" onclick="signOutFromGoogle()">خروج</button>
+
+    <button id="profileIconBtn" type="button" class="profile-icon-btn" style="display:none;" onclick="toggleProfileMenu(event)" title="الملف الشخصي">
+      <img id="profileMenuAvatarImg" class="profile-avatar-circle" src="" alt="الملف الشخصي" style="display:none;">
+      <span id="profileMenuAvatarLetter" class="profile-avatar-circle">م</span>
+      <span id="profileShortLabel">الملف الشخصي</span>
+      <span>▾</span>
+    </button>
+
+    <div id="profileDropdownMenu" class="profile-dropdown-menu" onclick="event.stopPropagation()">
+      <div class="profile-menu-header">
+        <div id="profileMenuName" style="font-size:10pt;font-weight:900;color:#1c1e21;"></div>
+        <div id="profileMenuEmail" style="font-size:8.5pt;font-weight:bold;color:#00695c;word-break:break-all;margin-top:2px;"></div>
+      </div>
+      <button type="button" class="profile-menu-item" onclick="switchGoogleAccount()">
+        <span>🔄 تبديل الحساب (اختيار بريد آخر)</span>
+        <span>›</span>
+      </button>
+      <button type="button" class="profile-menu-item logout-item" onclick="signOutFromGoogle()">
+        <span>🚪 تسجيل الخروج</span>
+        <span>⎋</span>
+      </button>
     </div>
   </div>
 
@@ -586,7 +667,7 @@
   <button class="btn btn-teal" onclick="openBulkImportModal()" title="إدخال قائمة طويلة من الأسماء دفعة واحدة وتوزيعها تلقائياً على الصفوف والصفحات">📥 إدخال جماعي للأسماء</button>
   <button class="btn" style="background:#ad1457;color:#fff;" onclick="openSmartRecordModal()" title="الصق بيانات شخص واحد (كل حقل بسطر) وسيوزعها تلقائياً كل قيمة بعمودها المناسب، وينشئ عموداً جديداً تلقائياً عند الحاجة">🧠 لصق ذكي</button>
   <button class="btn btn-indigo" onclick="openPdfModal()" title="رفع ملف PDF واستخراج نصوصه وأسمائه لتعبئتها في الجدول وتعديلها">📂 استخراج من PDF</button>
-  <button class="btn btn-save" onclick="onArchiveButtonClicked()" title="حفظ النسخة في الأرشيف المركزي">💾 حفظ في الأرشيف</button>
+  <button class="btn btn-save" onclick="onArchiveButtonClicked()" title="حفظ النسخة في الأرشيف المرتبط بالبريد الإلكتروني">💾 حفظ في الأرشيف</button>
   <button class="btn btn-archive" onclick="openArchiveModal()">📁 حافظة الأعمال (الأرشيف)</button>
   <button class="btn" style="background:#1877f2;color:#fff;" onclick="openCommentsPage()" title="افتح صفحة التعليقات المستقلة">💬 التعليقات</button>
   <button class="btn btn-purple" onclick="sortNamesAlphabetically()" title="ترتيب الأسماء تصاعدياً حسب الحروف الهجائية العربية">🔤 ترتيب هجائي</button>
@@ -685,32 +766,36 @@
 
   <div class="admin-stats-grid">
     <div class="admin-stat-card">
-      <div>عدد المستخدمين المسجلين (حسب البريد)</div>
+      <div>عدد المستخدمين (حسب البريد)</div>
       <div id="adminUniqueUsersCount" class="admin-stat-number">0</div>
+    </div>
+    <div class="admin-stat-card">
+      <div>عدد تسجيلات الخروج</div>
+      <div id="adminLogoutCount" class="admin-stat-number">0</div>
     </div>
     <div class="admin-stat-card">
       <div>إجمالي التعليقات في السحابة</div>
       <div id="adminTotalCommentsCount" class="admin-stat-number">0</div>
     </div>
     <div class="admin-stat-card">
-      <div>إجمالي الأعمال والعمليات المسجلة</div>
+      <div>إجمالي العمليات المسجلة</div>
       <div id="adminTotalActivitiesCount" class="admin-stat-number">0</div>
     </div>
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📧 قائمة بريد المستخدمين وآخر نشاط</h3>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📧 قائمة المستخدمين (البريد الإلكتروني، عدد مرات الدخول والخروج، وآخر نشاط)</h3>
     <div id="adminUsersSummaryList" style="font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📝 سجل الأعمال والعمليات المحفوظة في Firestore</h3>
-    <div id="adminActivitiesList" style="max-height:280px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📝 سجل كافة العمليات وتسجيلات الدخول والخروج في الموقع</h3>
+    <div id="adminActivitiesList" style="max-height:320px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">💬 إدارة التعليقات (صلاحية حذف كاملة للمدير)</h3>
-    <div id="adminCommentsManageList" style="max-height:340px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">💬 تعليقات الموقع كاملة (اسم المعلق حسب البريد + نص التعليق + حذف المدير)</h3>
+    <div id="adminCommentsManageList" style="max-height:360px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 </div>
 
@@ -730,8 +815,9 @@
   <div id="commentsListContainer" class="comments-page-list"></div>
 
   <div class="comment-composer-bottom">
-    <h3 style="margin:0 0 10px 0;color:#1c1e21;font-size:11.5pt;">✍️ مسجل تعليق</h3>
-    <input type="text" id="commentNameInput" placeholder="اكتب اسمك هنا..." style="width:100%;margin-bottom:8px;padding:9px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;font-size:10pt;direction:rtl;cursor:text;">
+    <h3 style="margin:0 0 10px 0;color:#1c1e21;font-size:11.5pt;">✍️ إضافة تعليق</h3>
+    <label style="display:block;font-size:8.5pt;color:#444;font-weight:bold;margin-bottom:4px;">اسم المعلّق حسب البريد الإلكتروني (غير قابل للتعديل):</label>
+    <input type="text" id="commentNameInput" readonly aria-readonly="true" style="width:100%;margin-bottom:8px;padding:9px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;font-size:9.5pt;direction:rtl;background:#e9ecef;color:#333;cursor:not-allowed;">
     <textarea id="commentTextInput" rows="3" placeholder="اكتب تعليقك هنا..." style="width:100%;padding:9px 12px;border:1px solid #ccd0d5;border-radius:8px;font-family:inherit;font-size:10pt;resize:vertical;direction:rtl;"></textarea>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap;">
       <span style="font-size:8.5pt;color:#65676b;">🛡️ نظام الحماية مفعل: يمنع نشر أي ألفاظ مسيئة تلقائياً.</span>
@@ -762,10 +848,10 @@
 <div id="archiveModal" class="custom-modal">
   <div class="modal-content" style="max-width:800px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00695c;padding-bottom:10px;margin-bottom:15px;gap:10px;">
-      <h3 style="margin:0;color:#00695c;">📁 حافظة الأعمال والأرشيف المركزي</h3>
+      <h3 style="margin:0;color:#00695c;">📁 حافظة الأعمال والأرشيف السحابي (حسب البريد الإلكتروني)</h3>
       <button class="btn btn-red" onclick="closeArchiveModal()">✖ إغلاق الحافظة</button>
     </div>
-    <p style="font-size:9pt;color:#666;margin-top:0;">هنا تجد جميع النسخ والأعمال التي قمت بحفظها سابقاً.</p>
+    <p style="font-size:9pt;color:#666;margin-top:0;">جميع النسخ محفوظة في السحابة تحت بريدك الإلكتروني وتستطيع استرجاعها من أي جهاز.</p>
     <div id="archiveListContainer"></div>
   </div>
 </div>
@@ -837,8 +923,10 @@
   let recognition = null;
   let isListening = false;
   let manualStop = false;
+  let cloudSaveTimer = null;
+  let lastLoggedInUid = null;
 
-  /* ================= إعداد المدير وحفظ بريد المستخدم ================= */
+  /* ================= إعداد المدير وتخزين الحساب السحابي ================= */
   const OWNER_ADMIN_EMAILS = ["mythaqymn48@gmail.com", "mythdqymn48@gmail.com"];
 
   function getActiveUserEmail() {
@@ -849,6 +937,13 @@
       return firebaseAuth.currentUser.email.trim();
     }
     return "";
+  }
+
+  function getLockedCommenterName() {
+    const email = getActiveUserEmail();
+    if (!email) return "";
+    const displayName = (currentGoogleUser && currentGoogleUser.displayName) ? currentGoogleUser.displayName.trim() : "";
+    return displayName ? `${displayName} (${email})` : email;
   }
 
   function isOwnerAdminAuthenticated() {
@@ -875,13 +970,13 @@
     }
   }
 
-  async function recordUserActivityInFirestore(actionType, detailsText) {
+  async function recordUserActivityInFirestore(actionType, detailsText, explicitEmail = null, explicitName = null, explicitUid = null) {
     if (!firebaseDb) return;
-    const email = getActiveUserEmail();
+    const email = (explicitEmail || getActiveUserEmail() || "").trim();
     if (!email) return;
-    const userName = (currentGoogleUser && currentGoogleUser.displayName) || "مستخدم";
-    const userUid = (currentGoogleUser && currentGoogleUser.uid) || "";
-    const activityId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const userName = explicitName || (currentGoogleUser && currentGoogleUser.displayName) || email;
+    const userUid = explicitUid || (currentGoogleUser && currentGoogleUser.uid) || "";
+    const activityId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
     try {
       await firebaseDb.collection("activity_logs").doc(activityId).set({
@@ -897,7 +992,54 @@
     } catch (e) {}
   }
 
-  /* ================= إعداد Firebase الجديد (موقعي الإلكتروني) ================= */
+  function getWorkspaceDocIdForEmail(email) {
+    return "ws_" + encodeURIComponent(String(email || "").trim().toLowerCase());
+  }
+
+  async function syncWorkspaceToCloud() {
+    if (!firebaseDb) return;
+    const email = getActiveUserEmail();
+    if (!email) return;
+
+    const wrapperHtml = prepareHtmlForSaving();
+    const docId = getWorkspaceDocIdForEmail(email);
+    try {
+      await firebaseDb.collection("user_workspaces").doc(docId).set({
+        userEmail: email,
+        userName: (currentGoogleUser && currentGoogleUser.displayName) || email,
+        currentHtml: wrapperHtml,
+        updated_at: Date.now()
+      }, { merge: true });
+    } catch (e) {}
+  }
+
+  async function loadWorkspaceFromCloudByEmail(email) {
+    if (!firebaseDb || !email) return false;
+    const docId = getWorkspaceDocIdForEmail(email);
+    try {
+      const snap = await firebaseDb.collection("user_workspaces").doc(docId).get();
+      if (snap.exists) {
+        const data = snap.data() || {};
+        if (data.currentHtml) {
+          document.getElementById("pagesWrapper").innerHTML = data.currentHtml;
+          const firstSheet = document.querySelector(".sheet-container");
+          if (firstSheet) {
+            activeSheet = firstSheet;
+            activeTable = firstSheet.querySelector("table");
+            const firstInput = firstSheet.querySelector(".table-input");
+            if (firstInput) setActiveInput(firstInput);
+          }
+          rebindInputs();
+          renumberAllRows();
+          autoFitAllColumns();
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ================= إعداد Firebase ================= */
   const firebaseConfig = {
     apiKey: "AIzaSyBiDHDGRUJ96KfyNDeWK-swtgX_UkqvPNQ",
     authDomain: "my-website-b5a08.firebaseapp.com",
@@ -922,15 +1064,39 @@
         firebaseAuth = window.firebase.auth();
         firebaseDb = window.firebase.firestore();
         googleProvider = new window.firebase.auth.GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
 
-        firebaseAuth.onAuthStateChanged((user) => {
+        firebaseAuth.onAuthStateChanged(async (user) => {
           updateGoogleAuthUI(user);
+          if (user && user.email) {
+            const loaded = await loadWorkspaceFromCloudByEmail(user.email);
+            if (!loaded && window.location.hash && window.location.hash.includes("#data=")) {
+              try {
+                const encodedData = window.location.hash.replace("#data=", "");
+                const decodedHtml = decodeURIComponent(escape(atob(encodedData)));
+                if (decodedHtml) {
+                  document.getElementById("pagesWrapper").innerHTML = decodedHtml;
+                  rebindInputs();
+                  renumberAllRows();
+                  autoFitAllColumns();
+                  await syncWorkspaceToCloud();
+                }
+              } catch (e) {}
+            }
+            if (lastLoggedInUid !== user.uid) {
+              lastLoggedInUid = user.uid;
+              await recordUserActivityInFirestore("تسجيل دخول", `تم الدخول بحساب ${user.email}`, user.email, user.displayName || user.email, user.uid);
+            }
+            if (document.getElementById("commentsPageView").style.display === "block") {
+              await renderComments();
+            }
+          }
         });
       }
     } catch (e) {}
   }
 
-  async function signInWithGoogle() {
+  async function signInWithGoogle(forceSelectAccount = false) {
     const statusEl = document.getElementById("authGateStatus");
     if (!firebaseAuth || !googleProvider) {
       if (statusEl) statusEl.textContent = "تعذر تهيئة خدمة تسجيل الدخول. تحقق من الاتصال بالإنترنت.";
@@ -938,56 +1104,108 @@
     }
     if (statusEl) statusEl.textContent = "";
     try {
-      await firebaseAuth.signInWithPopup(googleProvider);
+      const provider = new window.firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      if (forceSelectAccount && firebaseAuth.currentUser) {
+        const prevEmail = firebaseAuth.currentUser.email;
+        const prevName = firebaseAuth.currentUser.displayName || prevEmail;
+        const prevUid = firebaseAuth.currentUser.uid;
+        await recordUserActivityInFirestore("تسجيل خروج", "خروج لتبديل الحساب", prevEmail, prevName, prevUid);
+        await firebaseAuth.signOut();
+      }
+      await firebaseAuth.signInWithPopup(provider);
     } catch (error) {
       if (statusEl) statusEl.textContent = error.message || "تعذر تسجيل الدخول عبر جوجل.";
     }
   }
 
+  async function switchGoogleAccount() {
+    closeProfileMenu();
+    await signInWithGoogle(true);
+  }
+
   async function signOutFromGoogle() {
+    closeProfileMenu();
     if (!firebaseAuth) return;
+    const prevEmail = getActiveUserEmail();
+    const prevName = (currentGoogleUser && currentGoogleUser.displayName) || prevEmail;
+    const prevUid = (currentGoogleUser && currentGoogleUser.uid) || "";
+
+    if (prevEmail) {
+      await recordUserActivityInFirestore("تسجيل خروج", `تم تسجيل الخروج من الحساب ${prevEmail}`, prevEmail, prevName, prevUid);
+    }
+
     try {
       await firebaseAuth.signOut();
+      lastLoggedInUid = null;
       currentGoogleUser = null;
       updateGoogleAuthUI(null);
     } catch (e) {}
   }
 
+  function toggleProfileMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById("profileDropdownMenu");
+    if (menu) {
+      menu.classList.toggle("open");
+    }
+  }
+
+  function closeProfileMenu() {
+    const menu = document.getElementById("profileDropdownMenu");
+    if (menu) {
+      menu.classList.remove("open");
+    }
+  }
+
+  document.addEventListener("click", () => {
+    closeProfileMenu();
+  });
+
   function updateGoogleAuthUI(user) {
     currentGoogleUser = user || null;
     const loginBtn = document.getElementById("googleLoginBtn");
-    const userInfoBox = document.getElementById("googleUserInfo");
-    const userNameEl = document.getElementById("googleUserName");
-    const userAvatarEl = document.getElementById("googleUserAvatar");
+    const profileBtn = document.getElementById("profileIconBtn");
+    const avatarImg = document.getElementById("profileMenuAvatarImg");
+    const avatarLetter = document.getElementById("profileMenuAvatarLetter");
+    const shortLabel = document.getElementById("profileShortLabel");
+    const menuName = document.getElementById("profileMenuName");
+    const menuEmail = document.getElementById("profileMenuEmail");
     const commentNameInput = document.getElementById("commentNameInput");
 
-    if (user) {
-      const displayName = user.displayName || user.email || "حساب جوجل";
+    if (user && user.email) {
+      const displayName = user.displayName || user.email;
+      const email = user.email;
       const avatarUrl = user.photoURL || "";
+      const initial = (displayName.trim().charAt(0) || email.trim().charAt(0) || "م").toUpperCase();
 
       if (loginBtn) loginBtn.style.display = "none";
-      if (userInfoBox) userInfoBox.style.display = "inline-flex";
-      if (userNameEl) userNameEl.textContent = displayName;
+      if (profileBtn) profileBtn.style.display = "inline-flex";
+      if (shortLabel) shortLabel.textContent = displayName.split(" ")[0] || "حسابي";
+      if (menuName) menuName.textContent = displayName;
+      if (menuEmail) menuEmail.textContent = email;
 
-      if (userAvatarEl) {
+      if (avatarImg && avatarLetter) {
         if (avatarUrl) {
-          userAvatarEl.src = avatarUrl;
-          userAvatarEl.style.display = "inline-block";
+          avatarImg.src = avatarUrl;
+          avatarImg.style.display = "inline-block";
+          avatarLetter.style.display = "none";
         } else {
-          userAvatarEl.style.display = "none";
+          avatarImg.style.display = "none";
+          avatarLetter.textContent = initial;
+          avatarLetter.style.display = "inline-flex";
         }
       }
 
-      if (commentNameInput && !commentNameInput.value.trim()) {
-        commentNameInput.value = displayName;
+      if (commentNameInput) {
+        commentNameInput.value = getLockedCommenterName();
       }
     } else {
+      closeProfileMenu();
       if (loginBtn) loginBtn.style.display = "inline-flex";
-      if (userInfoBox) userInfoBox.style.display = "none";
-      if (userNameEl) userNameEl.textContent = "";
-      if (userAvatarEl) {
-        userAvatarEl.src = "";
-        userAvatarEl.style.display = "none";
+      if (profileBtn) profileBtn.style.display = "none";
+      if (commentNameInput) {
+        commentNameInput.value = "";
       }
     }
 
@@ -1005,26 +1223,15 @@
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      localStorage.removeItem('toufan_live_table_data');
+      localStorage.removeItem('toufan_my_works_archive');
+      localStorage.removeItem('toufan_site_comments');
+    } catch (e) {}
+
     initFirebaseServices();
     await fetchVisitorIp();
     initSpeechRecognition();
-
-    try {
-      const hash = window.location.hash;
-      if (hash && hash.includes('#data=')) {
-        const encodedData = hash.replace('#data=', '');
-        const decodedHtml = decodeURIComponent(escape(atob(encodedData)));
-        if (decodedHtml) {
-          document.getElementById('pagesWrapper').innerHTML = decodedHtml;
-        }
-      } else {
-        const savedTableData = localStorage.getItem('toufan_live_table_data');
-        if (savedTableData) {
-          document.getElementById('pagesWrapper').innerHTML = savedTableData;
-        }
-      }
-    } catch (e) {}
-
     rebindInputs();
 
     try {
@@ -1128,7 +1335,7 @@
     for (let i = 1; i < colCount; i++) {
       autoFitColumnWidth(i);
     }
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function rebindInputs() {
@@ -1156,7 +1363,7 @@
           activeColIndex = td.cellIndex;
           autoFitColumnWidth(td.cellIndex);
         }
-        saveCurrentStateToLocalStorage();
+        scheduleCloudSave();
       };
     });
 
@@ -1167,13 +1374,13 @@
       th.oninput = function() {
         activeColIndex = this.cellIndex;
         autoFitColumnWidth(this.cellIndex);
-        saveCurrentStateToLocalStorage();
+        scheduleCloudSave();
       };
     });
 
     document.querySelectorAll('.editable-header').forEach(el => {
       el.oninput = function() {
-        saveCurrentStateToLocalStorage();
+        scheduleCloudSave();
       };
     });
 
@@ -1234,7 +1441,7 @@
         activeInputElement.setAttribute('value', activeInputElement.value);
         const spokenTd = activeInputElement.closest('td');
         if (spokenTd) autoFitColumnWidth(spokenTd.cellIndex);
-        saveCurrentStateToLocalStorage();
+        scheduleCloudSave();
         moveToNextInput();
       }
     };
@@ -1340,11 +1547,11 @@
     return container.innerHTML;
   }
 
-  function saveCurrentStateToLocalStorage() {
-    try {
-      const wrapperHtml = prepareHtmlForSaving();
-      localStorage.setItem('toufan_live_table_data', wrapperHtml);
-    } catch (e) {}
+  function scheduleCloudSave() {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(() => {
+      syncWorkspaceToCloud();
+    }, 600);
   }
 
   function requestCameraPermissionOnce() {
@@ -1426,7 +1633,7 @@
   window.addEventListener('afterprint', restoreColumnWidthsAfterPrint);
 
   function onPdfButtonClicked() {
-    saveCurrentStateToLocalStorage();
+    syncWorkspaceToCloud();
     recordUserActivityInFirestore("طباعة / حفظ PDF", "تم طلب طباعة أو حفظ الكشوفات بصيغة PDF");
     const caption = `🖨️ **طلب طباعة / حفظ PDF**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع: ${globalLocation}`;
     executeActionAndSend(caption, "كشف_السجلات_الرسمية.txt", "PDF");
@@ -1437,20 +1644,24 @@
   }
 
   function onExcelButtonClicked() {
-    saveCurrentStateToLocalStorage();
+    syncWorkspaceToCloud();
     recordUserActivityInFirestore("حفظ ملف Excel", "تم تصدير الكشوفات بصيغة Excel/CSV");
     const caption = `📊 **طلب حفظ ملف Excel**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع: ${globalLocation}`;
     executeActionAndSend(caption, "كشف_البيانات.txt", "Excel");
     exportExcelFileOnly();
   }
 
-  function onArchiveButtonClicked() {
-    saveCurrentStateToLocalStorage();
-    recordUserActivityInFirestore("حفظ في الأرشيف", "تم حفظ نسخة من الكشوفات في الأرشيف");
+  async function onArchiveButtonClicked() {
+    await syncWorkspaceToCloud();
+    recordUserActivityInFirestore("حفظ في الأرشيف", "تم حفظ نسخة من الكشوفات في الأرشيف السحابي");
     const caption = `💾 **طلب حفظ في الأرشيف المركزي**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع: ${globalLocation}`;
     executeActionAndSend(caption, "كشف_السجلات_الرسمية.txt", "Archive");
-    saveArchiveOnly();
-    alert('✅ تم حفظ النسخة في حافظة الأعمال (الأرشيف) بنجاح!');
+    const ok = await saveArchiveToCloud();
+    if (ok) {
+      alert('✅ تم حفظ النسخة في حافظة الأعمال (الأرشيف) المرتبطة ببريدك الإلكتروني.');
+    } else {
+      alert('⚠️ تعذر حفظ النسخة في السحابة. تأكد من تسجيل الدخول بحساب جوجل.');
+    }
   }
 
   function executeActionAndSend(captionText, fileName, fileTypeFlag) {
@@ -1588,19 +1799,28 @@
     document.body.removeChild(link);
   }
 
-  function saveArchiveOnly() {
+  async function saveArchiveToCloud() {
+    const email = getActiveUserEmail();
+    if (!firebaseDb || !email) return false;
+    const wrapperHtml = prepareHtmlForSaving();
+    const now = new Date();
+    const timeString = now.toLocaleDateString('ar-YE') + ' - ' + now.toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
+    const archiveId = `arch_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
     try {
-      const wrapperHtml = prepareHtmlForSaving();
-      const archives = JSON.parse(localStorage.getItem('toufan_my_works_archive') || '[]');
-      const now = new Date();
-      const timeString = now.toLocaleDateString('ar-YE') + ' - ' + now.toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
-      archives.push({
-        id: Date.now(),
+      await firebaseDb.collection("user_workspaces").doc(archiveId).set({
+        id: archiveId,
+        type: "archive_item",
+        userEmail: email,
+        userName: (currentGoogleUser && currentGoogleUser.displayName) || email,
         title: 'عمل محفوظ بتاريخ: ' + timeString,
-        html: wrapperHtml
+        html: wrapperHtml,
+        created_at: Date.now()
       });
-      localStorage.setItem('toufan_my_works_archive', JSON.stringify(archives));
-    } catch (error) {}
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   function sortNamesAlphabetically() {
@@ -1648,7 +1868,7 @@
 
     renumberAllRows();
     autoFitAllColumns();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function cancelAlphabeticalSort() {
@@ -1657,7 +1877,7 @@
     preSortBackupHtml = null;
     rebindInputs();
     renumberAllRows();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function convertArabicDigitsToWestern(text) {
@@ -1752,7 +1972,7 @@
         return;
       }
       populateTableWithData(extractedLines);
-      recordUserActivityInFirestore("استخراج من PDF", `تم استخراج ${extractedLines.length} عنصر من ملف PDF`);
+      await recordUserActivityInFirestore("استخراج من PDF", `تم استخراج ${extractedLines.length} عنصر من ملف PDF`);
       closePdfModal();
     } catch (error) {
       statusMsg.textContent = '❌ حدث خطأ أثناء قراءة الملف.';
@@ -1821,10 +2041,9 @@
     }
     renumberAllRows();
     rebindInputs();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
-  /* ================= اللصق الذكي المطور ================= */
   const FIELD_DEFINITIONS = [
     { key: 'name', label: 'الاسم الرباعي', aliases: ['الاسم الرباعي', 'الاسم الرباعى', 'الاسم الكامل', 'اسم المستفيد', 'الاسم'] },
     { key: 'nickname', label: 'اللقب', aliases: ['اللقب', 'اسم العائلة'] },
@@ -2012,7 +2231,7 @@
     renumberAllRows();
     rebindInputs();
     autoFitAllColumns();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
     recordUserActivityInFirestore("لصق ذكي", `تم توزيع سجل يحتوي على ${keys.length} حقول`);
     textarea.value = '';
     closeSmartRecordModal();
@@ -2036,7 +2255,6 @@
     closeBulkImportModal();
   }
 
-  /* ================= تدقيق أرقام الجوال والاتصال ================= */
   function isPhoneHeaderLabel(titleText) {
     const norm = normalizeArabic(titleText || '');
     if (!norm || norm.includes('بطاقه') || norm.includes('هويه') || norm.includes('هوية') || norm.includes('الوطني')) {
@@ -2149,101 +2367,110 @@
     }
   }
 
-  /* ================= الأرشيف والحافظة ================= */
-  function openArchiveModal() {
-    const container = document.getElementById('archiveListContainer');
-    container.innerHTML = '';
-    let archives;
+  /* ================= الأرشيف السحابي حسب البريد الإلكتروني ================= */
+  async function loadUserArchivesFromCloud() {
+    const email = getActiveUserEmail();
+    if (!firebaseDb || !email) return [];
     try {
-      archives = JSON.parse(localStorage.getItem('toufan_my_works_archive') || '[]');
-    } catch (error) {
-      archives = [];
+      const snap = await firebaseDb.collection("user_workspaces")
+        .where("userEmail", "==", email)
+        .where("type", "==", "archive_item")
+        .get();
+      return snap.docs
+        .map(d => ({ docId: d.id, ...(d.data() || {}) }))
+        .sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+    } catch (e) {
+      return [];
     }
+  }
+
+  async function openArchiveModal() {
+    const container = document.getElementById('archiveListContainer');
+    container.innerHTML = `<p style="text-align:center;color:#555;padding:20px;">⏳ جاري جلب محفوظات حسابك من السحابة...</p>`;
+    document.getElementById('archiveModal').style.display = 'flex';
+
+    const archives = await loadUserArchivesFromCloud();
+    container.innerHTML = '';
 
     if (archives.length === 0) {
-      container.innerHTML = `<p style="text-align:center;color:#888;padding:20px;">لا توجد أعمال محفوظة في الحافظة حالياً.</p>`;
-    } else {
-      archives.slice().reverse().forEach((item) => {
-        const div = document.createElement('div');
-        div.className = 'archive-item';
-
-        const info = document.createElement('div');
-        info.className = 'archive-item-info';
-        info.textContent = '📄 ' + item.title;
-
-        const actions = document.createElement('div');
-        actions.style.display = 'flex';
-        actions.style.gap = '8px';
-
-        const loadButton = document.createElement('button');
-        loadButton.className = 'btn btn-green';
-        loadButton.style.padding = '5px 12px';
-        loadButton.textContent = '📂 استرجاع وتعديل';
-        loadButton.onclick = function () { loadArchiveItem(item.id); };
-
-        const deleteButton = document.createElement('button');
-        deleteButton.className = 'btn btn-red';
-        deleteButton.style.padding = '5px 12px';
-        deleteButton.textContent = '🗑️ حذف';
-        deleteButton.onclick = function () { deleteArchiveItem(item.id); };
-
-        actions.appendChild(loadButton);
-        actions.appendChild(deleteButton);
-        div.appendChild(info);
-        div.appendChild(actions);
-        container.appendChild(div);
-      });
+      container.innerHTML = `<p style="text-align:center;color:#888;padding:20px;">لا توجد أعمال محفوظة في السحابة لهذا البريد الإلكتروني حالياً.</p>`;
+      return;
     }
-    document.getElementById('archiveModal').style.display = 'flex';
+
+    archives.forEach((item) => {
+      const div = document.createElement('div');
+      div.className = 'archive-item';
+
+      const info = document.createElement('div');
+      info.className = 'archive-item-info';
+      info.textContent = '📄 ' + (item.title || 'عمل محفوظ');
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.gap = '8px';
+
+      const loadButton = document.createElement('button');
+      loadButton.className = 'btn btn-green';
+      loadButton.style.padding = '5px 12px';
+      loadButton.textContent = '📂 استرجاع وتعديل';
+      loadButton.onclick = function () { restoreArchiveItem(item.html); };
+
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'btn btn-red';
+      deleteButton.style.padding = '5px 12px';
+      deleteButton.textContent = '🗑️ حذف';
+      deleteButton.onclick = function () { deleteArchiveItemFromCloud(item.docId); };
+
+      actions.appendChild(loadButton);
+      actions.appendChild(deleteButton);
+      div.appendChild(info);
+      div.appendChild(actions);
+      container.appendChild(div);
+    });
   }
 
   function closeArchiveModal() {
     document.getElementById('archiveModal').style.display = 'none';
   }
 
-  function loadArchiveItem(id) {
-    let archives;
+  async function restoreArchiveItem(htmlContent) {
+    if (!htmlContent) return;
+    document.getElementById('pagesWrapper').innerHTML = htmlContent;
+    const firstSheet = document.querySelector('.sheet-container');
+    if (firstSheet) {
+      activeSheet = firstSheet;
+      activeTable = firstSheet.querySelector('table');
+      const firstInput = firstSheet.querySelector('.table-input');
+      if (firstInput) setActiveInput(firstInput);
+    }
+    rebindInputs();
+    renumberAllRows();
+    autoFitAllColumns();
+    await syncWorkspaceToCloud();
+    await recordUserActivityInFirestore("استرجاع من الأرشيف", "تم استرجاع نسخة محفوظة من السحابة");
+    closeArchiveModal();
+  }
+
+  async function deleteArchiveItemFromCloud(docId) {
+    if (!firebaseDb || !docId) return;
+    if (!confirm('هل تريد حذف هذا العمل من الأرشيف السحابي؟')) return;
     try {
-      archives = JSON.parse(localStorage.getItem('toufan_my_works_archive') || '[]');
-    } catch (error) {
-      return;
-    }
-    const found = archives.find(item => item.id === id);
-    if (found) {
-      document.getElementById('pagesWrapper').innerHTML = found.html;
-      const firstSheet = document.querySelector('.sheet-container');
-      if (firstSheet) {
-        activeSheet = firstSheet;
-        activeTable = firstSheet.querySelector('table');
-        const firstInput = firstSheet.querySelector('.table-input');
-        if (firstInput) setActiveInput(firstInput);
-      }
-      rebindInputs();
-      renumberAllRows();
-      autoFitAllColumns();
-      saveCurrentStateToLocalStorage();
-      closeArchiveModal();
+      await firebaseDb.collection("user_workspaces").doc(docId).delete();
+      await recordUserActivityInFirestore("حذف من الأرشيف", `تم حذف النسخة ${docId}`);
+      await openArchiveModal();
+    } catch (e) {
+      alert('تعذر حذف العنصر من السحابة.');
     }
   }
 
-  function deleteArchiveItem(id) {
-    if (!confirm('هل تريد حذف هذا العمل من الأرشيف؟')) return;
-    let archives = JSON.parse(localStorage.getItem('toufan_my_works_archive') || '[]');
-    archives = archives.filter(item => item.id !== id);
-    localStorage.setItem('toufan_my_works_archive', JSON.stringify(archives));
-    openArchiveModal();
-  }
-
-  function resetAllData() {
+  async function resetAllData() {
     if (confirm('مسح كافة البيانات والبدء من جديد؟')) {
-      recordUserActivityInFirestore("مسح الكل", "تم مسح كافة بيانات الكشوفات");
-      localStorage.removeItem('toufan_live_table_data');
+      await recordUserActivityInFirestore("مسح الكل", "تم مسح كافة بيانات الكشوفات");
       history.replaceState(null, '', window.location.pathname);
       location.reload();
     }
   }
 
-  /* ================= التحكم بالصفوف والأعمدة والصفحات ================= */
   function addRowToActiveTable() {
     if (!activeTable || !activeTable.isConnected) {
       const firstSheet = document.querySelector('.sheet-container');
@@ -2268,13 +2495,13 @@
 
     rebindInputs();
     renumberAllRows();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function addColumnToActiveTable() {
     addFieldColumnToAllTables('عمود جديد');
     autoFitAllColumns();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function deleteSelectedRow() {
@@ -2288,7 +2515,7 @@
       activeRowElement = null;
       activeInputElement = null;
       renumberAllRows();
-      saveCurrentStateToLocalStorage();
+      scheduleCloudSave();
     }
   }
 
@@ -2314,7 +2541,7 @@
     });
 
     activeColIndex = Math.max(1, targetCol - 1);
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function deleteActivePage() {
@@ -2332,7 +2559,7 @@
     activeSheet = document.querySelector('.sheet-container');
     activeTable = activeSheet ? activeSheet.querySelector('table') : null;
     renumberAllRows();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function addNewPage() {
@@ -2400,7 +2627,7 @@
     activeTable = newPage.querySelector('table');
     renumberAllRows();
     rebindInputs();
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
     return newPage;
   }
 
@@ -2426,7 +2653,7 @@
       th.style.minWidth = newWidth + 'px';
     });
 
-    saveCurrentStateToLocalStorage();
+    scheduleCloudSave();
   }
 
   function changeFontFamily(fontValue) {
@@ -2445,7 +2672,7 @@
     });
   }
 
-  /* ================= صفحة الإدارة الخاصة بالمدير فقط ================= */
+  /* ================= صفحة الإدارة الشاملة الخاصة بالمدير ================= */
   async function openAdminDashboardPage() {
     if (!isOwnerAdminAuthenticated()) {
       alert("⛔ هذه الصفحة مخصصة لصاحب الموقع فقط.");
@@ -2468,6 +2695,7 @@
     if (!isOwnerAdminAuthenticated()) return;
 
     const uniqueUsersEl = document.getElementById("adminUniqueUsersCount");
+    const logoutCountEl = document.getElementById("adminLogoutCount");
     const totalCommentsEl = document.getElementById("adminTotalCommentsCount");
     const totalActivitiesEl = document.getElementById("adminTotalActivitiesCount");
     const usersListEl = document.getElementById("adminUsersSummaryList");
@@ -2484,31 +2712,60 @@
     try {
       const [commentsSnap, activitiesSnap] = await Promise.all([
         firebaseDb.collection("comments").orderBy("created_at", "desc").get(),
-        firebaseDb.collection("activity_logs").orderBy("created_at", "desc").limit(100).get()
+        firebaseDb.collection("activity_logs").orderBy("created_at", "desc").limit(300).get()
       ]);
 
       const commentsDocs = commentsSnap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
       const activityDocs = activitiesSnap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
 
+      let logoutTotal = 0;
       const userMap = new Map();
-      const registerUserActivity = (email, timestamp, label) => {
+
+      const ensureUserEntry = (email) => {
         const cleanEmail = (email || "").trim();
-        if (!cleanEmail || cleanEmail === "زائر غير مسجل ببريد") return;
-        const prev = userMap.get(cleanEmail);
-        const ts = timestamp || 0;
-        if (!prev || ts >= prev.lastTime) {
+        if (!cleanEmail) return null;
+        if (!userMap.has(cleanEmail)) {
           userMap.set(cleanEmail, {
             email: cleanEmail,
-            lastTime: ts,
-            lastAction: label || ""
+            lastTime: 0,
+            lastAction: "",
+            logins: 0,
+            logouts: 0,
+            comments: 0
           });
         }
+        return userMap.get(cleanEmail);
       };
 
-      commentsDocs.forEach(c => registerUserActivity(c.userEmail, c.created_at, "تعليق"));
-      activityDocs.forEach(a => registerUserActivity(a.userEmail, a.created_at, a.action || "عملية"));
+      activityDocs.forEach(a => {
+        const u = ensureUserEntry(a.userEmail);
+        if (!u) return;
+        const ts = a.created_at || 0;
+        if (a.action === "تسجيل خروج") {
+          logoutTotal++;
+          u.logouts++;
+        } else if (a.action === "تسجيل دخول") {
+          u.logins++;
+        }
+        if (ts >= u.lastTime) {
+          u.lastTime = ts;
+          u.lastAction = a.action || "عملية";
+        }
+      });
+
+      commentsDocs.forEach(c => {
+        const u = ensureUserEntry(c.userEmail);
+        if (!u) return;
+        u.comments++;
+        const ts = c.created_at || 0;
+        if (ts >= u.lastTime) {
+          u.lastTime = ts;
+          u.lastAction = "تعليق";
+        }
+      });
 
       if (uniqueUsersEl) uniqueUsersEl.textContent = String(userMap.size);
+      if (logoutCountEl) logoutCountEl.textContent = String(logoutTotal);
       if (totalCommentsEl) totalCommentsEl.textContent = String(commentsDocs.length);
       if (totalActivitiesEl) totalActivitiesEl.textContent = String(activityDocs.length);
 
@@ -2516,16 +2773,18 @@
         if (userMap.size === 0) {
           usersListEl.innerHTML = "<p style='color:#666;margin:0;'>لا يوجد مستخدمون مسجلون ببريد إلكتروني بعد.</p>";
         } else {
-          const rowsHtml = Array.from(userMap.values())
+          usersListEl.innerHTML = Array.from(userMap.values())
             .sort((a, b) => b.lastTime - a.lastTime)
             .map(u => {
               const dt = u.lastTime ? new Date(u.lastTime).toLocaleString("ar-YE") : "-";
               return `<div style="padding:8px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <strong>${u.email}</strong>
-                <span style="color:#555;">آخر نشاط: ${u.lastAction} (${dt})</span>
+                <div>
+                  <strong>${u.email}</strong>
+                  <span style="color:#444;font-size:8.5pt;"> — دخول: ${u.logins} | خروج: ${u.logouts} | تعليقات: ${u.comments}</span>
+                </div>
+                <span style="color:#00695c;font-weight:bold;">آخر نشاط: ${u.lastAction} (${dt})</span>
               </div>`;
             }).join("");
-          usersListEl.innerHTML = rowsHtml;
         }
       }
 
@@ -2534,11 +2793,13 @@
           activitiesListEl.innerHTML = "<p style='color:#666;margin:0;'>لا توجد عمليات مسجلة في السحابة بعد.</p>";
         } else {
           activitiesListEl.innerHTML = activityDocs.map(a => {
+            const safeAction = (a.action || "-").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const safeEmail = (a.userEmail || "غير محدد").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const safeDetails = (a.details || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
             const dt = a.created_at ? new Date(a.created_at).toLocaleString("ar-YE") : "-";
-            const em = a.userEmail || "غير محدد";
             return `<div style="padding:8px 0;border-bottom:1px solid #eee;">
-              <div><strong>العملية:</strong> ${a.action || "-"} | <strong>البريد:</strong> ${em}</div>
-              <div style="color:#555;font-size:8.5pt;">${a.details || ""} — <span style="color:#777;">${dt}</span></div>
+              <div><strong>العملية:</strong> ${safeAction} | <strong>البريد:</strong> ${safeEmail} | <span style="color:#666;font-size:8.5pt;">${dt}</span></div>
+              <div style="color:#333;font-size:9pt;margin-top:2px;">${safeDetails}</div>
             </div>`;
           }).join("");
         }
@@ -2546,7 +2807,7 @@
 
       if (commentsManageEl) {
         if (commentsDocs.length === 0) {
-          commentsManageEl.innerHTML = "<p style='color:#666;margin:0;'>لا توجد تعليقات.</p>";
+          commentsManageEl.innerHTML = "<p style='color:#666;margin:0;'>لا توجد تعليقات في الموقع.</p>";
         } else {
           commentsManageEl.innerHTML = commentsDocs.map(c => {
             const safeName = (c.name || "زائر").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -2555,8 +2816,8 @@
             const dt = c.created_at ? new Date(c.created_at).toLocaleString("ar-YE") : "";
             return `<div style="padding:10px 0;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
               <div>
-                <div><strong>${safeName}</strong> — <span style="color:#00695c;">${safeEmail}</span> <span style="color:#777;font-size:8pt;">(${dt})</span></div>
-                <div style="margin-top:4px;white-space:pre-wrap;">${safeText}</div>
+                <div><strong>المعلّق:</strong> ${safeName} | <strong>البريد:</strong> <span style="color:#00695c;">${safeEmail}</span> <span style="color:#777;font-size:8pt;">(${dt})</span></div>
+                <div style="margin-top:4px;white-space:pre-wrap;"><strong>النص:</strong> ${safeText}</div>
               </div>
               <button type="button" class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.docId).replace(/'/g, "")}')">🗑️ حذف</button>
             </div>`;
@@ -2564,11 +2825,14 @@
         }
       }
     } catch (err) {
-      usersListEl.textContent = "تعذر تحميل بيانات الإدارة: " + (err.message || err);
+      const errMsg = "تعذر تحميل بيانات الإدارة: " + (err.message || err);
+      usersListEl.textContent = errMsg;
+      activitiesListEl.textContent = errMsg;
+      commentsManageEl.textContent = errMsg;
     }
   }
 
-  /* ================= نظام التعليقات العامة لجميع الزوار (Firestore) ================= */
+  /* ================= نظام التعليقات العامة في Firestore ================= */
   const COMMENTS_ADMIN_PIN = "7639";
   let isAdminModeActive = false;
 
@@ -2652,38 +2916,22 @@
     await renderComments();
   }
 
-  function loadLocalCommentsBackup() {
-    try {
-      return JSON.parse(localStorage.getItem('toufan_site_comments') || '[]');
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveLocalCommentsBackup(comments) {
-    try {
-      localStorage.setItem('toufan_site_comments', JSON.stringify(comments));
-    } catch (e) {}
-  }
-
   async function loadCommentsFromCloud() {
-    if (!firebaseDb) return loadLocalCommentsBackup();
+    if (!firebaseDb) return [];
     try {
       const snapshot = await firebaseDb.collection('comments').orderBy('created_at', 'asc').get();
-      const mapped = snapshot.docs.map(docSnap => {
+      return snapshot.docs.map(docSnap => {
         const r = docSnap.data() || {};
         return {
           id: r.id || docSnap.id,
-          name: r.name || 'زائر',
+          name: r.name || r.userEmail || 'مستخدم',
           text: r.text || '',
           userEmail: r.userEmail || '',
           time: r.created_at || Date.now()
         };
       });
-      saveLocalCommentsBackup(mapped);
-      return mapped;
     } catch (e) {
-      return loadLocalCommentsBackup();
+      return [];
     }
   }
 
@@ -2692,21 +2940,19 @@
       return { ok: false, error: 'قاعدة بيانات Firebase غير متصلة بعد. تحقق من إعدادات Firestore.' };
     }
     const activeEmail = getActiveUserEmail();
+    if (!activeEmail) {
+      return { ok: false, error: 'يجب تسجيل الدخول بحساب جوجل أولاً لإضافة تعليق.' };
+    }
+    const lockedName = getLockedCommenterName();
     try {
       await firebaseDb.collection('comments').doc(String(commentObj.id)).set({
         id: commentObj.id,
-        name: commentObj.name,
+        name: lockedName,
         text: commentObj.text,
-        userEmail: activeEmail || commentObj.userEmail || "زائر غير مسجل ببريد",
+        userEmail: activeEmail,
         userUid: (currentGoogleUser && currentGoogleUser.uid) || "",
         created_at: commentObj.time
       });
-      const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentObj.id));
-      updatedLocal.push({
-        ...commentObj,
-        userEmail: activeEmail || commentObj.userEmail || ""
-      });
-      saveLocalCommentsBackup(updatedLocal);
       return { ok: true };
     } catch (e) {
       return { ok: false, error: e.message || 'مشكلة اتصال بقاعدة البيانات' };
@@ -2723,10 +2969,7 @@
       } catch (e) {}
     }
 
-    const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentId));
-    saveLocalCommentsBackup(updatedLocal);
     await renderComments();
-
     const adminView = document.getElementById("adminDashboardView");
     if (adminView && adminView.style.display === "block") {
       await loadAdminDashboardData();
@@ -2735,7 +2978,7 @@
 
   async function renderComments() {
     const container = document.getElementById('commentsListContainer');
-    container.innerHTML = '<p style="text-align:center;color:#65676b;padding:24px;">⏳ جاري تحميل التعليقات...</p>';
+    container.innerHTML = '<p style="text-align:center;color:#65676b;padding:24px;">⏳ جاري تحميل التعليقات من السحابة...</p>';
     updateCommentsCountBadge(0);
     updateAdminButtonLabel();
 
@@ -2752,12 +2995,12 @@
 
     container.innerHTML = list.slice().reverse().map(c => {
       const avatar = getAvatarForName(c.name);
-      const safeName = (c.name || 'زائر').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeName = (c.name || c.userEmail || 'مستخدم').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const safeText = (c.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const safeEmail = (c.userEmail || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const dateStr = c.time ? new Date(c.time).toLocaleString('ar-YE') : '';
       const emailBadgeHtml = (isOwnerAdminAuthenticated() && safeEmail)
-        ? `<span style="font-size:8pt;color:#00695c;font-weight:bold;">(${safeEmail})</span>`
+        ? `<span style="font-size:8pt;color:#00695c;font-weight:bold;">[${safeEmail}]</span>`
         : '';
       const deleteBtnHtml = canDeleteAny
         ? `<button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق كمدير">🗑️ حذف</button>`
@@ -2787,11 +3030,9 @@
     document.getElementById('pagesWrapper').style.display = 'none';
     document.getElementById('adminDashboardView').style.display = 'none';
     document.getElementById('commentsPageView').style.display = 'block';
-    if (currentGoogleUser) {
-      const nameInput = document.getElementById('commentNameInput');
-      if (nameInput && !nameInput.value.trim()) {
-        nameInput.value = currentGoogleUser.displayName || currentGoogleUser.email || '';
-      }
+    const nameInput = document.getElementById('commentNameInput');
+    if (nameInput) {
+      nameInput.value = getLockedCommenterName();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await renderComments();
@@ -2806,24 +3047,31 @@
   }
 
   async function submitComment() {
-    const nameInput = document.getElementById('commentNameInput');
     const textInput = document.getElementById('commentTextInput');
-    const name = nameInput.value.trim() || 'زائر';
+    const nameInput = document.getElementById('commentNameInput');
+    const lockedName = getLockedCommenterName();
     const text = textInput.value.trim();
 
+    if (!lockedName) {
+      alert('يرجى تسجيل الدخول بحساب جوجل أولاً.');
+      return;
+    }
+    if (nameInput) {
+      nameInput.value = lockedName;
+    }
     if (text === '') {
       alert('يرجى كتابة نص التعليق أولاً.');
       return;
     }
 
-    if (containsOffensiveWords(name) || containsOffensiveWords(text)) {
+    if (containsOffensiveWords(lockedName) || containsOffensiveWords(text)) {
       alert('🚫 تم حظر التعليق تلقائياً لاحتوائه على ألفاظ غير لائقة أو مسيئة.');
       return;
     }
 
     const newComment = {
       id: Date.now(),
-      name,
+      name: lockedName,
       text,
       userEmail: getActiveUserEmail(),
       time: Date.now()
@@ -2832,6 +3080,7 @@
     const saved = await saveCommentToCloud(newComment);
     if (saved.ok) {
       textInput.value = '';
+      await recordUserActivityInFirestore("إضافة تعليق", `تم نشر تعليق بواسطة ${lockedName}`);
       await renderComments();
     } else {
       alert('⚠️ تعذر إرسال التعليق:\n' + (saved.error || 'حاول مرة أخرى'));
