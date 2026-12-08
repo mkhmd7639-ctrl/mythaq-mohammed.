@@ -811,6 +811,50 @@
   </button>
 </div>
 
+<div id="exportChoiceModal" class="custom-modal">
+  <div class="modal-content" style="max-width:410px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2e7d32;padding-bottom:10px;margin-bottom:12px;gap:10px;">
+      <h3 style="margin:0;color:#1b5e20;font-size:12pt;">📤 اختر صيغة الحفظ أو التصدير</h3>
+      <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeExportChoiceModal()">✖ إغلاق</button>
+    </div>
+    <p style="margin:0 0 12px 0;font-size:9pt;color:#555;line-height:1.6;">اختر ما تريد تنفيذه للكشوفات الحالية:</p>
+    <div class="contact-two-options">
+      <button type="button" class="btn btn-green" style="width:100%;padding:12px 14px;font-size:10pt;justify-content:space-between;" onclick="chooseExportOption('pdf')">
+        <span>🖨️ طباعة / حفظ PDF</span>
+        <span>›</span>
+      </button>
+      <button type="button" class="btn btn-excel" style="width:100%;padding:12px 14px;font-size:10pt;justify-content:space-between;" onclick="chooseExportOption('excel')">
+        <span>📊 حفظ ملف Excel (CSV)</span>
+        <span>›</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="templatesModal" class="custom-modal">
+  <div class="modal-content" style="max-width:860px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #6a1b9a;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+      <h3 style="margin:0;color:#6a1b9a;">📋 مكتبة القوالب (155 قالب بأشكال وأحجام متنوعة)</h3>
+      <button type="button" class="btn btn-red" onclick="closeTemplatesModal()">✖ إغلاق</button>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;">
+      <input type="text" id="templateSearchInput" placeholder="ابحث عن رقم أو شكل أو حجم قالب..." oninput="renderTemplatesList()" style="flex:1;min-width:200px;">
+      <select id="templateSizeFilter" onchange="renderTemplatesList()">
+        <option value="all">كل الأحجام والأشكال</option>
+        <option value="صغير">حجم صغير / مختصر</option>
+        <option value="متوسط">حجم متوسط / متوازن</option>
+        <option value="كبير">حجم كبير / موسع</option>
+        <option value="عريض">شكل عريض / أفقي</option>
+        <option value="عميق">شكل عميق / متعدد البنود</option>
+      </select>
+    </div>
+
+    <div id="templatesStatusBar" style="font-size:8.8pt;font-weight:800;color:#004d40;margin-bottom:10px;"></div>
+    <div id="templatesListContainer" style="max-height:58vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
 <div id="developerContactModal" class="custom-modal">
   <div class="modal-content" style="max-width:420px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00695c;padding-bottom:10px;margin-bottom:12px;gap:10px;">
@@ -888,8 +932,8 @@
 
   <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
 
-  <button class="btn btn-green" onclick="onPdfButtonClicked()" style="font-size:10pt;">🖨️ طباعة / حفظ PDF</button>
-  <button class="btn btn-excel" onclick="onExcelButtonClicked()" title="تصدير وتحميل كافة البيانات كملف Excel (CSV)">📊 حفظ ملف Excel</button>
+  <button class="btn btn-green" onclick="openExportChoiceModal()" style="font-size:10pt;">📤 تصدير / حفظ (PDF / Excel)</button>
+  <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض وتنزيل وإضافة قوالب جاهزة">📋 القوالب (155)</button>
   <button class="btn btn-blue" onclick="addNewPage()">➕ إضافة صفحة</button>
 
   <div class="control-group" style="background:#e8f5e9; border: 1px solid #2e7d32;">
@@ -1048,7 +1092,7 @@
       <span id="commentsCountBadge" class="comments-count-badge">0 تعليق</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button id="adminModeBtn" class="btn" style="background:#37474f;color:#fff;" onclick="toggleAdminMode()">🔐 تفعيل إشراف التعليقات</button>
+      <button id="adminModeBtn" type="button" role="switch" aria-checked="false" class="btn" style="background:#37474f;color:#fff;" onclick="toggleAdminMode()">🔐 تبديل إشراف المدير: معطل</button>
       <button class="btn btn-blue" onclick="closeCommentsPage()">↩️ العودة إلى الكشوفات</button>
     </div>
   </div>
@@ -1169,6 +1213,287 @@
   let lastLoggedInSessionKey = null;
   let loginBannerTimeout = null;
   let pendingGithubCredential = null;
+
+  const downloadedTemplateIds = new Set();
+
+  const TEMPLATE_ARCHETYPES = [
+    {
+      shape: "مختصر",
+      size: "صغير",
+      cols: [
+        { title: "الاسم", width: 170 },
+        { title: "البيان", width: 150 },
+        { title: "القيمة", width: 95 },
+        { title: "الملاحظة", width: 130 }
+      ]
+    },
+    {
+      shape: "متوازن",
+      size: "متوسط",
+      cols: [
+        { title: "الاسم الكامل", width: 175 },
+        { title: "المرجع", width: 105 },
+        { title: "الرقم", width: 110 },
+        { title: "التاريخ", width: 100 },
+        { title: "التصنيف", width: 110 },
+        { title: "الحالة", width: 95 }
+      ]
+    },
+    {
+      shape: "عريض",
+      size: "كبير",
+      cols: [
+        { title: "العنصر الرئيسي", width: 185 },
+        { title: "النوع", width: 95 },
+        { title: "الرمز", width: 105 },
+        { title: "الجهة", width: 130 },
+        { title: "المسؤول", width: 150 },
+        { title: "الكمية / العدد", width: 95 },
+        { title: "المستوى", width: 90 },
+        { title: "ملاحظات", width: 140 }
+      ]
+    },
+    {
+      shape: "عميق",
+      size: "كبير",
+      cols: [
+        { title: "الاسم", width: 170 },
+        { title: "الفرع / القسم", width: 120 },
+        { title: "البند الأول", width: 110 },
+        { title: "البند الثاني", width: 110 },
+        { title: "البند الثالث", width: 110 },
+        { title: "النتيجة", width: 95 },
+        { title: "التاريخ", width: 100 },
+        { title: "اعتماد", width: 95 }
+      ]
+    },
+    {
+      shape: "مزدوج",
+      size: "صغير",
+      cols: [
+        { title: "البند", width: 165 },
+        { title: "المعيار", width: 135 },
+        { title: "التقييم", width: 95 },
+        { title: "ملاحظة", width: 145 }
+      ]
+    },
+    {
+      shape: "متسلسل",
+      size: "متوسط",
+      cols: [
+        { title: "الاسم", width: 170 },
+        { title: "الرمز التعريفي", width: 115 },
+        { title: "الوقت / التاريخ", width: 115 },
+        { title: "النطاق", width: 115 },
+        { title: "الوضع الحالي", width: 105 }
+      ]
+    }
+  ];
+
+  const TEMPLATE_STYLES_LABELS = [
+    "نموذج قياسي",
+    "نموذج رصد",
+    "نموذج متابعة",
+    "نموذج حصر",
+    "نموذج جرد",
+    "نموذج تقييم",
+    "نموذج جدولة",
+    "نموذج توزيع",
+    "نموذج مطابقة",
+    "نموذج أرشفة"
+  ];
+
+  const ALL_TEMPLATES = Array.from({ length: 155 }, (_, idx) => {
+    const num = idx + 1;
+    const arch = TEMPLATE_ARCHETYPES[idx % TEMPLATE_ARCHETYPES.length];
+    const styleName = TEMPLATE_STYLES_LABELS[idx % TEMPLATE_STYLES_LABELS.length];
+    const widthScale = arch.size === "صغير" ? 0.9 : (arch.size === "كبير" ? 1.12 : 1);
+    const cols = arch.cols.map((c, cIdx) => {
+      const adjustedWidth = Math.max(65, Math.round((c.width + ((num + cIdx) % 3) * 8) * widthScale));
+      return {
+        title: cIdx === 0 && num % 5 === 0 ? `${c.title} (${num})` : c.title,
+        width: adjustedWidth
+      };
+    });
+
+    return {
+      id: `tpl_${num}`,
+      number: num,
+      name: `قالب #${num} — ${styleName} (${arch.shape} · ${arch.size})`,
+      shape: arch.shape,
+      size: arch.size,
+      columns: cols
+    };
+  });
+
+  async function checkInternetConnectionForDownload() {
+    if (!navigator.onLine) return false;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    try {
+      await fetch("https://www.gstatic.com/generate_204", {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      return true;
+    } catch (e) {
+      clearTimeout(timeoutId);
+      return false;
+    }
+  }
+
+  function openTemplatesModal() {
+    const searchInput = document.getElementById("templateSearchInput");
+    const sizeFilter = document.getElementById("templateSizeFilter");
+    if (searchInput) searchInput.value = "";
+    if (sizeFilter) sizeFilter.value = "all";
+    document.getElementById("templatesModal").style.display = "flex";
+    renderTemplatesList();
+  }
+
+  function closeTemplatesModal() {
+    document.getElementById("templatesModal").style.display = "none";
+  }
+
+  function renderTemplatesList() {
+    const container = document.getElementById("templatesListContainer");
+    const statusBar = document.getElementById("templatesStatusBar");
+    const q = normalizeArabic((document.getElementById("templateSearchInput")?.value || "").trim());
+    const sizeVal = document.getElementById("templateSizeFilter")?.value || "all";
+
+    const filtered = ALL_TEMPLATES.filter(tpl => {
+      const matchesSize = sizeVal === "all" || tpl.size === sizeVal || tpl.shape === sizeVal;
+      const matchesQuery = !q || normalizeArabic(tpl.name).includes(q) || String(tpl.number).includes(q);
+      return matchesSize && matchesQuery;
+    });
+
+    if (statusBar) {
+      statusBar.textContent = `إجمالي القوالب: ${ALL_TEMPLATES.length} | المعروض: ${filtered.length} | المنزّلة: ${downloadedTemplateIds.size}`;
+    }
+
+    if (!filtered.length) {
+      container.innerHTML = `<p style="text-align:center;color:#666;padding:20px;">لا توجد قوالب مطابقة للبحث.</p>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(tpl => {
+      const isDownloaded = downloadedTemplateIds.has(tpl.id);
+      const colsPreview = tpl.columns.map(c => c.title).join(" | ");
+      const actionBtnHtml = isDownloaded
+        ? `<button type="button" class="btn btn-green" onclick="applyDownloadedTemplate('${tpl.id}')">➕ إضافة</button>`
+        : `<button type="button" id="dl_btn_${tpl.id}" class="btn btn-blue" onclick="downloadTemplateWithInternet('${tpl.id}')">⬇️ تنزيل</button>`;
+
+      return `
+        <div class="archive-item">
+          <div class="archive-item-info" style="flex:1;min-width:240px;">
+            <div>${tpl.name}</div>
+            <div style="font-size:8pt;color:#555;margin-top:3px;">الأعمدة (${tpl.columns.length}): ${colsPreview}</div>
+          </div>
+          <div id="tpl_action_${tpl.id}" style="display:flex;gap:8px;align-items:center;">
+            ${actionBtnHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function downloadTemplateWithInternet(templateId) {
+    const tpl = ALL_TEMPLATES.find(t => t.id === templateId);
+    if (!tpl) return;
+
+    const btn = document.getElementById(`dl_btn_${templateId}`);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري الفحص...";
+    }
+
+    const hasInternet = await checkInternetConnectionForDownload();
+    if (!hasInternet) {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "⬇️ تنزيل";
+      }
+      alert("⚠️ لا يوجد اتصال بالإنترنت حالياً. يجب توفر الإنترنت لتنزيل القالب.");
+      return;
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 250));
+    downloadedTemplateIds.add(templateId);
+
+    const actionBox = document.getElementById(`tpl_action_${templateId}`);
+    if (actionBox) {
+      actionBox.innerHTML = `<button type="button" class="btn btn-green" onclick="applyDownloadedTemplate('${templateId}')">➕ إضافة</button>`;
+    }
+    renderTemplatesList();
+  }
+
+  function applyDownloadedTemplate(templateId) {
+    if (!downloadedTemplateIds.has(templateId)) {
+      alert("يرجى تنزيل القالب أولاً.");
+      return;
+    }
+    const tpl = ALL_TEMPLATES.find(t => t.id === templateId);
+    if (!tpl) return;
+
+    const tables = document.querySelectorAll(".dynamicTable");
+    tables.forEach(table => {
+      const theadRow = table.querySelector("thead tr");
+      if (theadRow) {
+        const serialTh = theadRow.cells[0]
+          ? theadRow.cells[0].outerHTML
+          : `<th style="width:35px;">م</th>`;
+        const newColsHtml = tpl.columns
+          .map(col => `<th style="width:${col.width}px;" contenteditable="true">${col.title}</th>`)
+          .join("");
+        theadRow.innerHTML = serialTh + newColsHtml;
+      }
+
+      const tbody = table.querySelector("tbody");
+      if (tbody) {
+        Array.from(tbody.rows).forEach((row, rIdx) => {
+          const serialNum = row.cells[0] ? row.cells[0].textContent : (rIdx + 1);
+          const existingInputs = Array.from(row.querySelectorAll(".table-input"));
+          const savedValues = existingInputs.map(inp => inp.value || inp.getAttribute("value") || "");
+
+          let rowCellsHtml = `<td>${serialNum}</td>`;
+          for (let i = 0; i < tpl.columns.length; i++) {
+            const val = savedValues[i] || "";
+            const safeVal = val.replace(/"/g, "&quot;");
+            rowCellsHtml += `<td><input type="text" class="table-input" value="${safeVal}"></td>`;
+          }
+          row.innerHTML = rowCellsHtml;
+        });
+      }
+    });
+
+    rebindInputs();
+    renumberAllRows();
+    updateSummaryStrip();
+    scheduleCloudSave();
+    recordUserActivityInFirestore("إضافة قالب", `تمت إضافة ${tpl.name} إلى الجدول`);
+    closeTemplatesModal();
+  }
+
+  function openExportChoiceModal() {
+    const modal = document.getElementById("exportChoiceModal");
+    if (modal) modal.style.display = "flex";
+  }
+
+  function closeExportChoiceModal() {
+    const modal = document.getElementById("exportChoiceModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  function chooseExportOption(formatType) {
+    closeExportChoiceModal();
+    if (formatType === "excel") {
+      onExcelButtonClicked();
+    } else {
+      onPdfButtonClicked();
+    }
+  }
 
   function detectProviderLabel(user) {
     const providerId = (user && user.providerId) ||
@@ -3534,29 +3859,30 @@
   function updateAdminButtonLabel() {
     const btn = document.getElementById('adminModeBtn');
     if (!btn) return;
-    if (isAdminModeActive || isOwnerAdminAuthenticated()) {
-      btn.textContent = '🔓 إيقاف إشراف التعليقات';
+    btn.setAttribute('aria-checked', isAdminModeActive ? 'true' : 'false');
+    if (isAdminModeActive) {
+      btn.textContent = '🔓 تبديل إشراف المدير: مفعل';
       btn.style.background = '#c62828';
     } else {
-      btn.textContent = '🔐 تفعيل إشراف التعليقات';
+      btn.textContent = '🔐 تبديل إشراف المدير: معطل';
       btn.style.background = '#37474f';
     }
   }
 
   async function toggleAdminMode() {
-    if (isOwnerAdminAuthenticated()) {
-      isAdminModeActive = !isAdminModeActive;
-      updateAdminButtonLabel();
-      await renderComments();
-      return;
-    }
     if (isAdminModeActive) {
       isAdminModeActive = false;
       updateAdminButtonLabel();
       await renderComments();
       return;
     }
-    const pin = prompt('أدخل رمز الإشراف لتفعيل صلاحية حذف التعليقات:');
+    if (isOwnerAdminAuthenticated()) {
+      isAdminModeActive = true;
+      updateAdminButtonLabel();
+      await renderComments();
+      return;
+    }
+    const pin = prompt('أدخل رمز إشراف المدير لتفعيل التبديل:');
     if (pin === null) return;
     if (pin.trim() !== COMMENTS_ADMIN_PIN) {
       alert('❌ الرمز غير صحيح.');
@@ -3612,7 +3938,7 @@
   }
 
   async function deleteCommentByAdmin(commentId) {
-    if (!isAdminModeActive && !isOwnerAdminAuthenticated()) return;
+    if (!isAdminModeActive) return;
     if (!confirm('هل تريد حذف هذا التعليق نهائياً؟')) return;
 
     if (firebaseDb) {
@@ -3643,7 +3969,7 @@
       return;
     }
 
-    const canDeleteAny = isAdminModeActive || isOwnerAdminAuthenticated();
+    const canDeleteAny = isAdminModeActive;
 
     container.innerHTML = list.slice().reverse().map(c => {
       const avatar = getAvatarForName(c.name);
