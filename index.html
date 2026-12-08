@@ -11,6 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#00695c">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -687,6 +688,28 @@
       margin-bottom: 16px;
     }
 
+    /* نافذة أداة قص البطاقة وتصدير PDF */
+    #cardToolModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10020;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      overflow-y: auto;
+      padding: 14px;
+      font-family: inherit;
+    }
+    .card-tool-shell {
+      max-width: 840px;
+      margin: 10px auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
     @media print {
       body {
         background: #fff !important;
@@ -694,7 +717,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .top-ticker, .control-panel, .summary-strip, .custom-modal, #commentsPageView, #adminDashboardView, #authGateOverlay, .profile-backdrop, .profile-dropdown-menu, #loginToastBanner {
+      .top-ticker, .control-panel, .summary-strip, .custom-modal, #cardToolModal, #commentsPageView, #adminDashboardView, #authGateOverlay, .profile-backdrop, .profile-dropdown-menu, #loginToastBanner {
         display: none !important;
       }
       #pagesWrapper {
@@ -883,6 +906,99 @@
   </div>
 </div>
 
+<!-- نافذة/صفحة تصوير ورفع وقص البطاقة وتصدير PDF -->
+<div id="cardToolModal" dir="rtl">
+  <div class="card-tool-shell">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+      <div>
+        <h3 style="margin:0;font-size:16px;color:#38bdf8;">🪪 أداة البطاقة: تصوير / رفع + قص تلقائي دقيق + تصدير PDF</h3>
+        <div style="font-size:12px;color:#94a3b8;margin-top:3px;">تدعم البطاقات الصغيرة والمائلة وتصدر ملف PDF فقط (صفحة واحدة أو صفحتين)</div>
+      </div>
+      <button type="button" id="closeCardModalBtn" style="padding:7px 13px;border:none;border-radius:8px;background:#dc2626;color:#fff;font-weight:bold;cursor:pointer;">إغلاق ✕</button>
+    </div>
+
+    <div id="cardLibStatus" style="background:#0f172a;border:1px solid #334155;padding:8px 12px;border-radius:8px;font-size:12.5px;margin-bottom:14px;color:#fbbf24;font-weight:bold;">
+      ⏳ جاري تحميل محرك القص التلقائي وتوليد PDF...
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+      <!-- الوجه الأمامي -->
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;">
+        <h4 style="margin:0 0 10px;font-size:14.5px;color:#38bdf8;">1. الوجه الأمامي</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" onclick="triggerCardInput('front','camera')" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;">📷 تصوير</button>
+          <button type="button" onclick="triggerCardInput('front','gallery')" style="flex:1;padding:9px;border:none;border-radius:8px;background:#475569;color:#fff;font-weight:bold;cursor:pointer;">🖼️ من المعرض</button>
+        </div>
+        <div id="frontStatus" style="font-size:12px;color:#94a3b8;margin-bottom:8px;">لم يتم اختيار صورة بعد</div>
+        <div style="background:#020617;border-radius:8px;padding:6px;text-align:center;min-height:135px;display:flex;align-items:center;justify-content:center;">
+          <canvas id="frontFinalCanvas" style="max-width:100%;max-height:220px;border-radius:6px;display:none;"></canvas>
+          <span id="frontPlaceholder" style="font-size:12px;color:#64748b;">معاينة البطاقة المقصوصة (الوجه الأمامي)</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" onclick="openManualCrop('front')" id="frontManualBtn" style="display:none;flex:1;padding:7px;border:none;border-radius:7px;background:#d97706;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">تعديل الزوايا الأربع</button>
+          <button type="button" onclick="resetSide('front')" style="padding:7px 10px;border:none;border-radius:7px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">مسح</button>
+        </div>
+      </div>
+
+      <!-- الوجه الخلفي -->
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;">
+        <h4 style="margin:0 0 10px;font-size:14.5px;color:#38bdf8;">2. الوجه الخلفي</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" onclick="triggerCardInput('back','camera')" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;">📷 تصوير</button>
+          <button type="button" onclick="triggerCardInput('back','gallery')" style="flex:1;padding:9px;border:none;border-radius:8px;background:#475569;color:#fff;font-weight:bold;cursor:pointer;">🖼️ من المعرض</button>
+        </div>
+        <div id="backStatus" style="font-size:12px;color:#94a3b8;margin-bottom:8px;">لم يتم اختيار صورة بعد</div>
+        <div style="background:#020617;border-radius:8px;padding:6px;text-align:center;min-height:135px;display:flex;align-items:center;justify-content:center;">
+          <canvas id="backFinalCanvas" style="max-width:100%;max-height:220px;border-radius:6px;display:none;"></canvas>
+          <span id="backPlaceholder" style="font-size:12px;color:#64748b;">معاينة البطاقة المقصوصة (الوجه الخلفي)</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" onclick="openManualCrop('back')" id="backManualBtn" style="display:none;flex:1;padding:7px;border:none;border-radius:7px;background:#d97706;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">تعديل الزوايا الأربع</button>
+          <button type="button" onclick="resetSide('back')" style="padding:7px 10px;border:none;border-radius:7px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">مسح</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ضبط الزوايا الأربع عند الحاجة -->
+    <div id="manualCropBox" style="display:none;margin-top:14px;background:#0f172a;border:1px solid #f59e0b;border-radius:12px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <strong style="color:#fbbf24;font-size:13.5px;">ضبط زوايا البطاقة الأربع (اسحب النقاط على حواف البطاقة)</strong>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="applyManualCropBtn" style="padding:7px 14px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:bold;cursor:pointer;">اعتماد القص</button>
+          <button type="button" id="cancelManualCropBtn" style="padding:7px 12px;border:none;border-radius:8px;background:#475569;color:#fff;cursor:pointer;">إلغاء</button>
+        </div>
+      </div>
+      <div style="position:relative;display:inline-block;max-width:100%;touch-action:none;">
+        <canvas id="cropStageCanvas" style="max-width:100%;display:block;border-radius:8px;"></canvas>
+      </div>
+    </div>
+
+    <!-- خيارات الحفظ بصيغة PDF فقط -->
+    <div style="margin-top:16px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;">
+      <div style="margin-bottom:10px;font-weight:bold;font-size:14px;">طريقة حفظ PDF:</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+          <input type="radio" name="pdfPageMode" value="single" checked>
+          <span>صفحة واحدة (الأمامي أعلى والخلفي أسفل بمسافة بسيطة)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+          <input type="radio" name="pdfPageMode" value="double">
+          <span>صفحتين (الأمامي في صفحة والخلفي في صفحة)</span>
+        </label>
+      </div>
+      <button type="button" id="exportCardPdfBtn" style="width:100%;padding:12px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">
+        📄 حفظ كملف PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- مدخلات صور البطاقة المخفية -->
+<input type="file" id="frontCameraInput" accept="image/*" capture="environment" style="display:none;">
+<input type="file" id="frontGalleryInput" accept="image/*" style="display:none;">
+<input type="file" id="backCameraInput" accept="image/*" capture="environment" style="display:none;">
+<input type="file" id="backGalleryInput" accept="image/*" style="display:none;">
+
 <div id="developerContactModal" class="custom-modal">
   <div class="modal-content" style="max-width:420px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00695c;padding-bottom:10px;margin-bottom:12px;gap:10px;">
@@ -962,6 +1078,7 @@
 
   <button class="btn btn-green" onclick="openExportChoiceModal()" style="font-size:10pt;">📤 تصدير / حفظ (PDF / Excel)</button>
   <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض صور الجداول وتنزيلها وإضافتها">📋 الجداول (210)</button>
+  <button type="button" class="btn btn-blue" onclick="openCardToolModal()" title="تصوير أو رفع البطاقة وقصها تلقائياً وحفظها بصيغة PDF">🪪 قص البطاقة (PDF)</button>
   <button class="btn btn-blue" onclick="addNewPage()">➕ إضافة صفحة</button>
 
   <div class="control-group" style="background:#e8f5e9; border: 1px solid #2e7d32;">
@@ -1212,6 +1329,8 @@
     </div>
   </div>
 </div>
+
+<script async src="https://docs.opencv.org/4.9.0/opencv.js" onload="onOpenCvLoaded()"></script>
 
 <script>
   const ROWS_PER_PAGE = 15;
@@ -1602,6 +1721,538 @@
     recordUserActivityInFirestore("إضافة جدول", `تمت إضافة ${tpl.name} (${tpl.shape}) إلى الجدول`);
     closeTemplatesModal();
   }
+
+  /* =========================================================
+     أداة قص البطاقة (الأمامي والخلفي) + تصدير PDF فقط
+  ========================================================= */
+  (() => {
+    let cvReady = false;
+    let activeSide = 'front';
+    let draggingCornerIndex = -1;
+
+    const sideData = {
+      front: { originalImg: null, croppedCanvas: null, corners: null },
+      back:  { originalImg: null, croppedCanvas: null, corners: null }
+    };
+
+    const cardModal = document.getElementById('cardToolModal');
+    const closeCardBtn = document.getElementById('closeCardModalBtn');
+    const libStatus = document.getElementById('cardLibStatus');
+    const manualBox = document.getElementById('manualCropBox');
+    const stageCanvas = document.getElementById('cropStageCanvas');
+    const stageCtx = stageCanvas.getContext('2d');
+
+    function updateCvReadyBanner() {
+      if (window.cv && cv.Mat) {
+        cvReady = true;
+        if (libStatus) {
+          libStatus.textContent = '✅ محرك القص التلقائي جاهز (يدعم البطاقات الصغيرة والمائلة وتصدير PDF)';
+          libStatus.style.color = '#4ade80';
+        }
+      }
+    }
+
+    window.onOpenCvLoaded = function () {
+      if (window.cv) {
+        cv['onRuntimeInitialized'] = updateCvReadyBanner;
+        updateCvReadyBanner();
+      }
+    };
+
+    setTimeout(updateCvReadyBanner, 1500);
+
+    window.openCardToolModal = function () {
+      updateCvReadyBanner();
+      if (cardModal) cardModal.style.display = 'block';
+    };
+
+    window.closeCardToolModal = function () {
+      if (cardModal) cardModal.style.display = 'none';
+      if (manualBox) manualBox.style.display = 'none';
+    };
+
+    if (closeCardBtn) {
+      closeCardBtn.addEventListener('click', window.closeCardToolModal);
+    }
+
+    window.triggerCardInput = function (side, source) {
+      activeSide = side;
+      const id = side + (source === 'camera' ? 'CameraInput' : 'GalleryInput');
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = '';
+        el.click();
+      }
+    };
+
+    ['frontCameraInput', 'frontGalleryInput', 'backCameraInput', 'backGalleryInput'].forEach(id => {
+      const inputEl = document.getElementById(id);
+      if (!inputEl) return;
+      inputEl.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const side = id.startsWith('front') ? 'front' : 'back';
+        activeSide = side;
+        setSideStatus(side, '⏳ جاري قراءة الصورة وتنفيذ القص التلقائي...', '#fbbf24');
+
+        const img = await loadImageFromFile(file);
+        sideData[side].originalImg = img;
+
+        const detectedCorners = detectCardCornersAuto(img);
+        if (detectedCorners) {
+          sideData[side].corners = detectedCorners;
+          renderWarpedCard(side, detectedCorners);
+          setSideStatus(side, '✅ تم القص التلقائي بنجاح (بدون خلفية)', '#4ade80');
+          document.getElementById(side + 'ManualBtn').style.display = 'inline-block';
+        } else {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          const fallback = [
+            { x: w * 0.15, y: h * 0.25 },
+            { x: w * 0.85, y: h * 0.25 },
+            { x: w * 0.85, y: h * 0.75 },
+            { x: w * 0.15, y: h * 0.75 }
+          ];
+          sideData[side].corners = fallback;
+          renderWarpedCard(side, fallback);
+          setSideStatus(side, '⚠️ البطاقة صغيرة أو الخلفية متداخلة: اضبط الزوايا الأربع لتثبيت الحواف بدقة', '#fbbf24');
+          document.getElementById(side + 'ManualBtn').style.display = 'inline-block';
+          openManualCrop(side);
+        }
+      });
+    });
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setSideStatus(side, text, color) {
+      const el = document.getElementById(side + 'Status');
+      if (el) {
+        el.textContent = text;
+        el.style.color = color || '#94a3b8';
+      }
+    }
+
+    window.resetSide = function (side) {
+      sideData[side] = { originalImg: null, croppedCanvas: null, corners: null };
+      const finalCanvas = document.getElementById(side + 'FinalCanvas');
+      if (finalCanvas) finalCanvas.style.display = 'none';
+      const placeholder = document.getElementById(side + 'Placeholder');
+      if (placeholder) placeholder.style.display = 'inline';
+      const manualBtn = document.getElementById(side + 'ManualBtn');
+      if (manualBtn) manualBtn.style.display = 'none';
+      setSideStatus(side, 'لم يتم اختيار صورة بعد', '#94a3b8');
+      if (activeSide === side && manualBox) manualBox.style.display = 'none';
+    };
+
+    function detectCardCornersAuto(img) {
+      if (!cvReady || !window.cv || !cv.Mat) return null;
+
+      const maxDim = 1000;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const workW = Math.max(1, Math.round(img.naturalWidth * scale));
+      const workH = Math.max(1, Math.round(img.naturalHeight * scale));
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = workW;
+      tempCanvas.height = workH;
+      tempCanvas.getContext('2d').drawImage(img, 0, 0, workW, workH);
+
+      const src = cv.imread(tempCanvas);
+      const gray = new cv.Mat();
+      const blurred = new cv.Mat();
+      const edges = new cv.Mat();
+      const dilated = new cv.Mat();
+      const contours = new cv.MatVector();
+      const hierarchy = new cv.Mat();
+
+      let bestQuad = null;
+      let bestScore = 0;
+
+      const attempts = [
+        { low: 35,  high: 110, dilateIter: 2 },
+        { low: 20,  high: 80,  dilateIter: 3 },
+        { low: 55,  high: 150, dilateIter: 2 }
+      ];
+
+      try {
+        cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY, 0);
+        cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0, 0, cv.BORDER_DEFAULT);
+
+        const minArea = workW * workH * 0.015;
+        const maxArea = workW * workH * 0.96;
+
+        for (const att of attempts) {
+          cv.Canny(blurred, edges, att.low, att.high, 3, false);
+          const kernel = cv.Mat.ones(3, 3, cv.CV_8U);
+          cv.dilate(edges, dilated, kernel, new cv.Point(-1, -1), att.dilateIter);
+          kernel.delete();
+
+          cv.findContours(dilated, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+
+          for (let i = 0; i < contours.size(); i++) {
+            const cnt = contours.get(i);
+            const area = cv.contourArea(cnt);
+            if (area < minArea || area > maxArea) {
+              cnt.delete();
+              continue;
+            }
+
+            const peri = cv.arcLength(cnt, true);
+            const approx = new cv.Mat();
+            cv.approxPolyDP(cnt, approx, 0.025 * peri, true);
+
+            if (approx.rows === 4 && cv.isContourConvex(approx)) {
+              const pts = [];
+              for (let r = 0; r < 4; r++) {
+                pts.push({
+                  x: approx.data32S[r * 2] / scale,
+                  y: approx.data32S[r * 2 + 1] / scale
+                });
+              }
+
+              const ordered = orderQuadPoints(pts);
+              const widthTop = dist(ordered[0], ordered[1]);
+              const widthBot = dist(ordered[3], ordered[2]);
+              const heightLeft = dist(ordered[0], ordered[3]);
+              const heightRight = dist(ordered[1], ordered[2]);
+
+              const avgW = (widthTop + widthBot) / 2;
+              const avgH = (heightLeft + heightRight) / 2;
+              if (avgW < 40 || avgH < 40) {
+                approx.delete();
+                cnt.delete();
+                continue;
+              }
+
+              const ratio = Math.max(avgW / avgH, avgH / avgW);
+              if (ratio >= 1.25 && ratio <= 2.2) {
+                const ratioScore = 1 - Math.abs(ratio - 1.58) / 1.58;
+                const score = area * (0.6 + 0.4 * ratioScore);
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestQuad = ordered;
+                }
+              }
+            }
+
+            approx.delete();
+            cnt.delete();
+          }
+
+          if (bestQuad) break;
+        }
+      } finally {
+        src.delete();
+        gray.delete();
+        blurred.delete();
+        edges.delete();
+        dilated.delete();
+        contours.delete();
+        hierarchy.delete();
+      }
+
+      return bestQuad;
+    }
+
+    function dist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function orderQuadPoints(pts) {
+      const sums = pts.map(p => p.x + p.y);
+      const diffs = pts.map(p => p.y - p.x);
+
+      const topLeft = pts[sums.indexOf(Math.min(...sums))];
+      const bottomRight = pts[sums.indexOf(Math.max(...sums))];
+      const topRight = pts[diffs.indexOf(Math.min(...diffs))];
+      const bottomLeft = pts[diffs.indexOf(Math.max(...diffs))];
+
+      return [topLeft, topRight, bottomRight, bottomLeft];
+    }
+
+    function renderWarpedCard(side, corners) {
+      const img = sideData[side].originalImg;
+      if (!img) return;
+
+      const ordered = orderQuadPoints(corners);
+      const [tl, tr, br, bl] = ordered;
+
+      const outW = Math.max(200, Math.round((dist(tl, tr) + dist(bl, br)) / 2));
+      const outH = Math.max(130, Math.round((dist(tl, bl) + dist(tr, br)) / 2));
+
+      const outCanvas = document.getElementById(side + 'FinalCanvas');
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+
+      if (cvReady && window.cv && cv.Mat) {
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = img.naturalWidth;
+        srcCanvas.height = img.naturalHeight;
+        srcCanvas.getContext('2d').drawImage(img, 0, 0);
+
+        const srcMat = cv.imread(srcCanvas);
+        const dstMat = new cv.Mat();
+        const srcTri = cv.matFromArray(4, 1, cv.CV_32FC2, [
+          tl.x, tl.y,
+          tr.x, tr.y,
+          br.x, br.y,
+          bl.x, bl.y
+        ]);
+        const dstTri = cv.matFromArray(4, 1, cv.CV_32FC2, [
+          0, 0,
+          outW, 0,
+          outW, outH,
+          0, outH
+        ]);
+        const M = cv.getPerspectiveTransform(srcTri, dstTri);
+        cv.warpPerspective(srcMat, dstMat, M, new cv.Size(outW, outH), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar());
+        cv.imshow(outCanvas, dstMat);
+
+        srcMat.delete();
+        dstMat.delete();
+        srcTri.delete();
+        dstTri.delete();
+        M.delete();
+      } else {
+        const minX = Math.max(0, Math.min(tl.x, bl.x));
+        const minY = Math.max(0, Math.min(tl.y, tr.y));
+        const maxX = Math.min(img.naturalWidth, Math.max(tr.x, br.x));
+        const maxY = Math.min(img.naturalHeight, Math.max(bl.y, br.y));
+        outCanvas.getContext('2d').drawImage(
+          img,
+          minX, minY, Math.max(10, maxX - minX), Math.max(10, maxY - minY),
+          0, 0, outW, outH
+        );
+      }
+
+      sideData[side].croppedCanvas = outCanvas;
+      outCanvas.style.display = 'block';
+      const placeholder = document.getElementById(side + 'Placeholder');
+      if (placeholder) placeholder.style.display = 'none';
+    }
+
+    window.openManualCrop = function (side) {
+      activeSide = side;
+      const img = sideData[side].originalImg;
+      if (!img) return;
+
+      const shellW = (cardModal && cardModal.clientWidth) ? cardModal.clientWidth : window.innerWidth;
+      const maxW = Math.min(740, shellW - 64);
+      const scale = Math.min(1, maxW / img.naturalWidth);
+      stageCanvas.width = Math.round(img.naturalWidth * scale);
+      stageCanvas.height = Math.round(img.naturalHeight * scale);
+      stageCanvas.dataset.scale = scale;
+
+      if (!sideData[side].corners) {
+        sideData[side].corners = [
+          { x: img.naturalWidth * 0.15, y: img.naturalHeight * 0.25 },
+          { x: img.naturalWidth * 0.85, y: img.naturalHeight * 0.25 },
+          { x: img.naturalWidth * 0.85, y: img.naturalHeight * 0.75 },
+          { x: img.naturalWidth * 0.15, y: img.naturalHeight * 0.75 }
+        ];
+      }
+
+      manualBox.style.display = 'block';
+      drawManualStage();
+    };
+
+    function drawManualStage() {
+      const img = sideData[activeSide].originalImg;
+      const scale = parseFloat(stageCanvas.dataset.scale || '1');
+      const pts = sideData[activeSide].corners.map(p => ({ x: p.x * scale, y: p.y * scale }));
+
+      stageCtx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
+      stageCtx.drawImage(img, 0, 0, stageCanvas.width, stageCanvas.height);
+
+      stageCtx.save();
+      stageCtx.fillStyle = 'rgba(0,0,0,0.45)';
+      stageCtx.beginPath();
+      stageCtx.rect(0, 0, stageCanvas.width, stageCanvas.height);
+      stageCtx.moveTo(pts[0].x, pts[0].y);
+      stageCtx.lineTo(pts[1].x, pts[1].y);
+      stageCtx.lineTo(pts[2].x, pts[2].y);
+      stageCtx.lineTo(pts[3].x, pts[3].y);
+      stageCtx.closePath();
+      stageCtx.fill('evenodd');
+
+      stageCtx.strokeStyle = '#22c55e';
+      stageCtx.lineWidth = 2.5;
+      stageCtx.beginPath();
+      stageCtx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) stageCtx.lineTo(pts[i].x, pts[i].y);
+      stageCtx.closePath();
+      stageCtx.stroke();
+
+      pts.forEach((p, idx) => {
+        stageCtx.fillStyle = '#facc15';
+        stageCtx.beginPath();
+        stageCtx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+        stageCtx.fill();
+        stageCtx.lineWidth = 2;
+        stageCtx.strokeStyle = '#0f172a';
+        stageCtx.stroke();
+
+        stageCtx.fillStyle = '#0f172a';
+        stageCtx.font = 'bold 11px sans-serif';
+        stageCtx.textAlign = 'center';
+        stageCtx.textBaseline = 'middle';
+        stageCtx.fillText(String(idx + 1), p.x, p.y);
+      });
+      stageCtx.restore();
+    }
+
+    function getPointerPos(e) {
+      const rect = stageCanvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (stageCanvas.width / rect.width),
+        y: (clientY - rect.top) * (stageCanvas.height / rect.height)
+      };
+    }
+
+    function onPointerDown(e) {
+      const pos = getPointerPos(e);
+      const scale = parseFloat(stageCanvas.dataset.scale || '1');
+      const pts = sideData[activeSide].corners.map(p => ({ x: p.x * scale, y: p.y * scale }));
+      draggingCornerIndex = pts.findIndex(p => Math.hypot(p.x - pos.x, p.y - pos.y) <= 24);
+    }
+
+    function onPointerMove(e) {
+      if (draggingCornerIndex === -1) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      const scale = parseFloat(stageCanvas.dataset.scale || '1');
+      const clampedX = Math.max(0, Math.min(stageCanvas.width, pos.x));
+      const clampedY = Math.max(0, Math.min(stageCanvas.height, pos.y));
+      sideData[activeSide].corners[draggingCornerIndex] = {
+        x: clampedX / scale,
+        y: clampedY / scale
+      };
+      drawManualStage();
+    }
+
+    function onPointerUp() {
+      draggingCornerIndex = -1;
+    }
+
+    stageCanvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    stageCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+    window.addEventListener('touchmove', onPointerMove, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    document.getElementById('applyManualCropBtn').addEventListener('click', () => {
+      renderWarpedCard(activeSide, sideData[activeSide].corners);
+      setSideStatus(activeSide, '✅ تم اعتماد القص المحدّد للبطاقة', '#4ade80');
+      manualBox.style.display = 'none';
+    });
+
+    document.getElementById('cancelManualCropBtn').addEventListener('click', () => {
+      manualBox.style.display = 'none';
+    });
+
+    document.getElementById('exportCardPdfBtn').addEventListener('click', () => {
+      const frontCanvas = sideData.front.croppedCanvas;
+      const backCanvas = sideData.back.croppedCanvas;
+
+      if (!frontCanvas && !backCanvas) {
+        alert('يرجى تصوير أو رفع وجه البطاقة أولاً');
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('مكتبة توليد PDF لم تكتمل بعد. تحقق من الاتصال بالإنترنت وأعد المحاولة.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const mode = document.querySelector('input[name="pdfPageMode"]:checked').value;
+
+      const addFittedImage = (canvas, x, y, maxW, maxH) => {
+        if (!canvas) return 0;
+        const ratio = canvas.width / canvas.height;
+        let drawW = maxW;
+        let drawH = drawW / ratio;
+        if (drawH > maxH) {
+          drawH = maxH;
+          drawW = drawH * ratio;
+        }
+        const centeredX = x + (maxW - drawW) / 2;
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        doc.addImage(imgData, 'JPEG', centeredX, y, drawW, drawH);
+        return drawH;
+      };
+
+      if (mode === 'single') {
+        const marginX = 18;
+        const startY = 18;
+        const gapMm = 8;
+        const usableW = pageW - marginX * 2;
+        const halfMaxH = (pageH - startY * 2 - gapMm) / 2;
+
+        let nextY = startY;
+        if (frontCanvas) {
+          const h1 = addFittedImage(frontCanvas, marginX, nextY, usableW, halfMaxH);
+          nextY += h1 + gapMm;
+        }
+        if (backCanvas) {
+          addFittedImage(backCanvas, marginX, nextY, usableW, halfMaxH);
+        }
+      } else {
+        const marginX = 16;
+        const marginY = 25;
+        const usableW = pageW - marginX * 2;
+        const usableH = pageH - marginY * 2;
+
+        let pageAdded = false;
+        if (frontCanvas) {
+          const ratio = frontCanvas.width / frontCanvas.height;
+          let drawW = usableW;
+          let drawH = drawW / ratio;
+          if (drawH > usableH) {
+            drawH = usableH;
+            drawW = drawH * ratio;
+          }
+          const centeredY = marginY + (usableH - drawH) / 2;
+          addFittedImage(frontCanvas, marginX, centeredY, usableW, usableH);
+          pageAdded = true;
+        }
+        if (backCanvas) {
+          if (pageAdded) doc.addPage('a4', 'portrait');
+          const ratio = backCanvas.width / backCanvas.height;
+          let drawW = usableW;
+          let drawH = drawW / ratio;
+          if (drawH > usableH) {
+            drawH = usableH;
+            drawW = drawH * ratio;
+          }
+          const centeredY = marginY + (usableH - drawH) / 2;
+          addFittedImage(backCanvas, marginX, centeredY, usableW, usableH);
+        }
+      }
+
+      doc.save('card.pdf');
+      recordUserActivityInFirestore("تصدير PDF للبطاقة", `تم حفظ البطاقة بصيغة PDF (${mode === 'single' ? 'صفحة واحدة' : 'صفحتين'})`);
+    });
+  })();
 
   function openExportChoiceModal() {
     const modal = document.getElementById("exportChoiceModal");
