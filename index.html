@@ -562,6 +562,18 @@
       color: #333;
     }
 
+    .template-preview-img {
+      width: 100%;
+      height: 112px;
+      object-fit: contain;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px;
+      cursor: zoom-in;
+      display: block;
+    }
+
     #commentsPageView {
       display: none;
       width: 96%;
@@ -832,26 +844,39 @@
 </div>
 
 <div id="templatesModal" class="custom-modal">
-  <div class="modal-content" style="max-width:860px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #6a1b9a;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
-      <h3 style="margin:0;color:#6a1b9a;">📋 مكتبة القوالب (155 قالب بأشكال وأحجام متنوعة)</h3>
+  <div class="modal-content" style="max-width:960px;background:#f8fafc;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a148c;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+      <div>
+        <h3 style="margin:0;color:#4a148c;font-size:13pt;">📋 مكتبة الجداول المتنوعة (210 جداول مختلفة)</h3>
+        <div style="font-size:8pt;color:#64748b;margin-top:2px;">تظهر صورة معاينة لكل جدول قبل التنزيل — يتطلب إنترنت للتنزيل ثم الإضافة إلى الجدول</div>
+      </div>
       <button type="button" class="btn btn-red" onclick="closeTemplatesModal()">✖ إغلاق</button>
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;">
-      <input type="text" id="templateSearchInput" placeholder="ابحث عن رقم أو شكل أو حجم قالب..." oninput="renderTemplatesList()" style="flex:1;min-width:200px;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
+      <input type="text" id="templateSearchInput" placeholder="ابحث برقم الجدول أو اسم عمود أو شكل..." oninput="renderTemplatesList()" style="flex:1;min-width:210px;">
       <select id="templateSizeFilter" onchange="renderTemplatesList()">
-        <option value="all">كل الأحجام والأشكال</option>
-        <option value="صغير">حجم صغير / مختصر</option>
-        <option value="متوسط">حجم متوسط / متوازن</option>
-        <option value="كبير">حجم كبير / موسع</option>
-        <option value="عريض">شكل عريض / أفقي</option>
-        <option value="عميق">شكل عميق / متعدد البنود</option>
+        <option value="all">كل الأشكال والأحجام</option>
+        <option value="مختصر جداً">مختصر جداً (3 أعمدة)</option>
+        <option value="صغير أنيق">صغير أنيق (4 أعمدة)</option>
+        <option value="متوسط متوازن">متوسط متوازن (5–6 أعمدة)</option>
+        <option value="ممتد أفقي">ممتد أفقي (7–8 أعمدة)</option>
+        <option value="موسع شامل">موسع شامل (9–11 عموداً)</option>
       </select>
     </div>
 
-    <div id="templatesStatusBar" style="font-size:8.8pt;font-weight:800;color:#004d40;margin-bottom:10px;"></div>
-    <div id="templatesListContainer" style="max-height:58vh;overflow-y:auto;"></div>
+    <div id="templatesStatusBar" style="font-size:8.8pt;font-weight:800;color:#004d40;margin-bottom:10px;background:#e0f2f1;padding:7px 12px;border-radius:7px;"></div>
+    <div id="templatesListContainer" style="max-height:62vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:11px;padding:2px;"></div>
+  </div>
+</div>
+
+<div id="templateImageZoomModal" class="custom-modal" onclick="closeTemplateImageZoom()">
+  <div class="modal-content" style="max-width:760px;background:#ffffff;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a148c;padding-bottom:8px;margin-bottom:10px;gap:10px;">
+      <strong id="zoomedTemplateTitle" style="color:#4a148c;font-size:11pt;">معاينة صورة الجدول</strong>
+      <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeTemplateImageZoom()">✖ إغلاق</button>
+    </div>
+    <img id="zoomedTemplateImg" src="" alt="معاينة الجدول" style="width:100%;max-height:65vh;object-fit:contain;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
   </div>
 </div>
 
@@ -933,7 +958,7 @@
   <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
 
   <button class="btn btn-green" onclick="openExportChoiceModal()" style="font-size:10pt;">📤 تصدير / حفظ (PDF / Excel)</button>
-  <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض وتنزيل وإضافة قوالب جاهزة">📋 القوالب (155)</button>
+  <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض صور الجداول وتنزيلها وإضافتها">📋 الجداول (210)</button>
   <button class="btn btn-blue" onclick="addNewPage()">➕ إضافة صفحة</button>
 
   <div class="control-group" style="background:#e8f5e9; border: 1px solid #2e7d32;">
@@ -1215,116 +1240,161 @@
   let pendingGithubCredential = null;
 
   const downloadedTemplateIds = new Set();
+  const templateImageCache = new Map();
 
-  const TEMPLATE_ARCHETYPES = [
-    {
-      shape: "مختصر",
-      size: "صغير",
-      cols: [
-        { title: "الاسم", width: 170 },
-        { title: "البيان", width: 150 },
-        { title: "القيمة", width: 95 },
-        { title: "الملاحظة", width: 130 }
-      ]
-    },
-    {
-      shape: "متوازن",
-      size: "متوسط",
-      cols: [
-        { title: "الاسم الكامل", width: 175 },
-        { title: "المرجع", width: 105 },
-        { title: "الرقم", width: 110 },
-        { title: "التاريخ", width: 100 },
-        { title: "التصنيف", width: 110 },
-        { title: "الحالة", width: 95 }
-      ]
-    },
-    {
-      shape: "عريض",
-      size: "كبير",
-      cols: [
-        { title: "العنصر الرئيسي", width: 185 },
-        { title: "النوع", width: 95 },
-        { title: "الرمز", width: 105 },
-        { title: "الجهة", width: 130 },
-        { title: "المسؤول", width: 150 },
-        { title: "الكمية / العدد", width: 95 },
-        { title: "المستوى", width: 90 },
-        { title: "ملاحظات", width: 140 }
-      ]
-    },
-    {
-      shape: "عميق",
-      size: "كبير",
-      cols: [
-        { title: "الاسم", width: 170 },
-        { title: "الفرع / القسم", width: 120 },
-        { title: "البند الأول", width: 110 },
-        { title: "البند الثاني", width: 110 },
-        { title: "البند الثالث", width: 110 },
-        { title: "النتيجة", width: 95 },
-        { title: "التاريخ", width: 100 },
-        { title: "اعتماد", width: 95 }
-      ]
-    },
-    {
-      shape: "مزدوج",
-      size: "صغير",
-      cols: [
-        { title: "البند", width: 165 },
-        { title: "المعيار", width: 135 },
-        { title: "التقييم", width: 95 },
-        { title: "ملاحظة", width: 145 }
-      ]
-    },
-    {
-      shape: "متسلسل",
-      size: "متوسط",
-      cols: [
-        { title: "الاسم", width: 170 },
-        { title: "الرمز التعريفي", width: 115 },
-        { title: "الوقت / التاريخ", width: 115 },
-        { title: "النطاق", width: 115 },
-        { title: "الوضع الحالي", width: 105 }
-      ]
+  const UNIQUE_COLUMN_BANK = [
+    "العنوان", "الاسم الكامل", "الرمز", "المرجع", "التاريخ", "الوقت", "المدة",
+    "النوع", "الفئة", "المستوى", "الأولوية", "الحالة", "النسبة", "الكمية",
+    "الوحدة", "السعر", "الإجمالي", "الخصم", "الرصيد", "الدفعة", "الاستحقاق",
+    "الموقع", "المسار", "المحطة", "النقطة", "المسؤول", "الجهة", "القسم",
+    "المعيار", "الدرجة", "النتيجة", "الهدف", "المنجز", "المتبقي", "الوردية",
+    "الدورة", "المرحلة", "المصدر", "الوجهة", "الوسيلة", "الرقم التسلسلي",
+    "الملاحظة", "التوصية", "الاعتماد", "المراجعة", "التحديث", "البطاقة",
+    "الهاتف", "البريد", "المقر", "الباقة", "السعة", "السرعة", "الحد الأقصى"
+  ];
+
+  const TEMPLATE_SHAPE_PROFILES = [
+    { shape: "مختصر جداً", minCols: 3, maxCols: 3, baseWidth: 165, accent: "#0284c7", badgeBg: "#e0f2fe" },
+    { shape: "صغير أنيق", minCols: 4, maxCols: 4, baseWidth: 135, accent: "#0d9488", badgeBg: "#ccfbf1" },
+    { shape: "متوسط متوازن", minCols: 5, maxCols: 6, baseWidth: 112, accent: "#4f46e5", badgeBg: "#e0e7ff" },
+    { shape: "ممتد أفقي", minCols: 7, maxCols: 8, baseWidth: 96, accent: "#9333ea", badgeBg: "#f3e8ff" },
+    { shape: "موسع شامل", minCols: 9, maxCols: 11, baseWidth: 84, accent: "#c2410c", badgeBg: "#ffedd5" }
+  ];
+
+  function buildDistinctColumnsForTemplate(num) {
+    const profile = TEMPLATE_SHAPE_PROFILES[(num * 7 + (num % 5)) % TEMPLATE_SHAPE_PROFILES.length];
+    const span = profile.maxCols - profile.minCols + 1;
+    const colCount = profile.minCols + ((num * 3 + (num % 4)) % span);
+    const step = 11 + (num % 9);
+    const startIdx = (num * step) % UNIQUE_COLUMN_BANK.length;
+
+    const chosenTitles = [];
+    const used = new Set();
+    let cursor = startIdx;
+
+    while (chosenTitles.length < colCount) {
+      const candidate = UNIQUE_COLUMN_BANK[cursor % UNIQUE_COLUMN_BANK.length];
+      if (!used.has(candidate)) {
+        used.add(candidate);
+        chosenTitles.push(candidate);
+      }
+      cursor += (num % 5) + 2;
     }
-  ];
 
-  const TEMPLATE_STYLES_LABELS = [
-    "نموذج قياسي",
-    "نموذج رصد",
-    "نموذج متابعة",
-    "نموذج حصر",
-    "نموذج جرد",
-    "نموذج تقييم",
-    "نموذج جدولة",
-    "نموذج توزيع",
-    "نموذج مطابقة",
-    "نموذج أرشفة"
-  ];
+    return {
+      profile,
+      columns: chosenTitles.map((title, idx) => {
+        const wave = Math.sin(num * 1.7 + idx * 2.3);
+        const widthOffset = Math.round(wave * 34) + ((num + idx * 5) % 19);
+        const width = Math.max(62, Math.min(220, profile.baseWidth + widthOffset));
+        return { title, width };
+      })
+    };
+  }
 
-  const ALL_TEMPLATES = Array.from({ length: 155 }, (_, idx) => {
+  const ALL_TEMPLATES = Array.from({ length: 210 }, (_, idx) => {
     const num = idx + 1;
-    const arch = TEMPLATE_ARCHETYPES[idx % TEMPLATE_ARCHETYPES.length];
-    const styleName = TEMPLATE_STYLES_LABELS[idx % TEMPLATE_STYLES_LABELS.length];
-    const widthScale = arch.size === "صغير" ? 0.9 : (arch.size === "كبير" ? 1.12 : 1);
-    const cols = arch.cols.map((c, cIdx) => {
-      const adjustedWidth = Math.max(65, Math.round((c.width + ((num + cIdx) % 3) * 8) * widthScale));
-      return {
-        title: cIdx === 0 && num % 5 === 0 ? `${c.title} (${num})` : c.title,
-        width: adjustedWidth
-      };
-    });
+    const built = buildDistinctColumnsForTemplate(num);
+    const totalWidth = built.columns.reduce((sum, c) => sum + c.width, 0);
+    const layoutTag = totalWidth > 950 ? "عريض" : (built.columns.length >= 7 ? "متشعب" : (built.columns.length <= 4 ? "مضغوط" : "متناسق"));
 
     return {
       id: `tpl_${num}`,
       number: num,
-      name: `قالب #${num} — ${styleName} (${arch.shape} · ${arch.size})`,
-      shape: arch.shape,
-      size: arch.size,
-      columns: cols
+      name: `جدول #${num}`,
+      shape: built.profile.shape,
+      size: built.profile.shape,
+      layoutTag,
+      accent: built.profile.accent,
+      badgeBg: built.profile.badgeBg,
+      totalWidth,
+      columns: built.columns
     };
   });
+
+  function generateTemplatePreviewImage(tpl) {
+    if (templateImageCache.has(tpl.id)) {
+      return templateImageCache.get(tpl.id);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 520;
+    canvas.height = 190;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = tpl.accent;
+    ctx.fillRect(0, 0, canvas.width, 8);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 14px Cairo, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`${tpl.name} (${tpl.shape} · ${tpl.columns.length} أعمدة)`, canvas.width - 14, 28);
+
+    const padX = 12;
+    const topY = 40;
+    const tableW = canvas.width - padX * 2;
+    const headerH = 28;
+    const rowH = 22;
+    const previewRows = 4;
+
+    const totalColUnits = tpl.columns.reduce((acc, c) => acc + Math.max(55, c.width), 0);
+    let cursorX = padX + tableW;
+
+    ctx.font = "bold 11px Cairo, sans-serif";
+    ctx.textAlign = "center";
+
+    tpl.columns.forEach((col, idx) => {
+      const colW = ((Math.max(55, col.width)) / totalColUnits) * tableW;
+      const xLeft = cursorX - colW;
+
+      ctx.fillStyle = idx % 2 === 0 ? "#e2e8f0" : "#cbd5e1";
+      ctx.fillRect(xLeft, topY, colW, headerH);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(xLeft, topY, colW, headerH);
+
+      ctx.fillStyle = "#0f172a";
+      const label = col.title.length > 10 ? col.title.slice(0, 9) + "…" : col.title;
+      ctx.fillText(label, xLeft + colW / 2, topY + 18, Math.max(18, colW - 6));
+
+      for (let r = 0; r < previewRows; r++) {
+        const yRow = topY + headerH + r * rowH;
+        ctx.fillStyle = r % 2 === 0 ? "#ffffff" : "#f8fafc";
+        ctx.fillRect(xLeft, yRow, colW, rowH);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeRect(xLeft, yRow, colW, rowH);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(xLeft + 5, yRow + 8, Math.max(10, colW - 10), 5);
+      }
+
+      cursorX = xLeft;
+    });
+
+    const dataUrl = canvas.toDataURL("image/png");
+    templateImageCache.set(tpl.id, dataUrl);
+    return dataUrl;
+  }
+
+  function openTemplateImageZoom(templateId) {
+    const tpl = ALL_TEMPLATES.find(t => t.id === templateId);
+    if (!tpl) return;
+    const imgSrc = generateTemplatePreviewImage(tpl);
+    const titleEl = document.getElementById("zoomedTemplateTitle");
+    const imgEl = document.getElementById("zoomedTemplateImg");
+    const modalEl = document.getElementById("templateImageZoomModal");
+    if (titleEl) titleEl.textContent = `صورة معاينة: ${tpl.name} (${tpl.shape} · ${tpl.columns.length} أعمدة)`;
+    if (imgEl) imgEl.src = imgSrc;
+    if (modalEl) modalEl.style.display = "flex";
+  }
+
+  function closeTemplateImageZoom() {
+    const modalEl = document.getElementById("templateImageZoomModal");
+    if (modalEl) modalEl.style.display = "none";
+  }
 
   async function checkInternetConnectionForDownload() {
     if (!navigator.onLine) return false;
@@ -1364,34 +1434,45 @@
     const sizeVal = document.getElementById("templateSizeFilter")?.value || "all";
 
     const filtered = ALL_TEMPLATES.filter(tpl => {
-      const matchesSize = sizeVal === "all" || tpl.size === sizeVal || tpl.shape === sizeVal;
-      const matchesQuery = !q || normalizeArabic(tpl.name).includes(q) || String(tpl.number).includes(q);
+      const matchesSize = sizeVal === "all" || tpl.shape === sizeVal;
+      const colsJoined = tpl.columns.map(c => c.title).join(" ");
+      const matchesQuery =
+        !q ||
+        normalizeArabic(tpl.name).includes(q) ||
+        normalizeArabic(tpl.shape).includes(q) ||
+        normalizeArabic(tpl.layoutTag).includes(q) ||
+        normalizeArabic(colsJoined).includes(q) ||
+        String(tpl.number).includes(q);
       return matchesSize && matchesQuery;
     });
 
     if (statusBar) {
-      statusBar.textContent = `إجمالي القوالب: ${ALL_TEMPLATES.length} | المعروض: ${filtered.length} | المنزّلة: ${downloadedTemplateIds.size}`;
+      statusBar.textContent = `إجمالي الجداول المختلفة: ${ALL_TEMPLATES.length} | المعروض: ${filtered.length} | المنزّلة: ${downloadedTemplateIds.size}`;
     }
 
     if (!filtered.length) {
-      container.innerHTML = `<p style="text-align:center;color:#666;padding:20px;">لا توجد قوالب مطابقة للبحث.</p>`;
+      container.innerHTML = `<p style="text-align:center;color:#666;padding:20px;grid-column:1/-1;">لا توجد جداول مطابقة للبحث.</p>`;
       return;
     }
 
     container.innerHTML = filtered.map(tpl => {
       const isDownloaded = downloadedTemplateIds.has(tpl.id);
-      const colsPreview = tpl.columns.map(c => c.title).join(" | ");
+      const previewImgSrc = generateTemplatePreviewImage(tpl);
       const actionBtnHtml = isDownloaded
-        ? `<button type="button" class="btn btn-green" onclick="applyDownloadedTemplate('${tpl.id}')">➕ إضافة</button>`
-        : `<button type="button" id="dl_btn_${tpl.id}" class="btn btn-blue" onclick="downloadTemplateWithInternet('${tpl.id}')">⬇️ تنزيل</button>`;
+        ? `<button type="button" class="btn btn-green" style="width:100%;padding:7px 10px;" onclick="applyDownloadedTemplate('${tpl.id}')">➕ إضافة إلى الجدول</button>`
+        : `<button type="button" id="dl_btn_${tpl.id}" class="btn btn-blue" style="width:100%;padding:7px 10px;" onclick="downloadTemplateWithInternet('${tpl.id}')">⬇️ تنزيل</button>`;
 
       return `
-        <div class="archive-item">
-          <div class="archive-item-info" style="flex:1;min-width:240px;">
-            <div>${tpl.name}</div>
-            <div style="font-size:8pt;color:#555;margin-top:3px;">الأعمدة (${tpl.columns.length}): ${colsPreview}</div>
+        <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-top:4px solid ${tpl.accent};border-radius:10px;padding:11px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;box-shadow:0 2px 6px rgba(15,23,42,0.05);">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+              <strong style="font-size:10pt;color:#0f172a;">${tpl.name}</strong>
+              <span style="background:${tpl.badgeBg};color:${tpl.accent};font-size:7.5pt;font-weight:900;padding:2px 8px;border-radius:999px;">${tpl.shape} · ${tpl.layoutTag}</span>
+            </div>
+            <img src="${previewImgSrc}" alt="صورة ${tpl.name}" class="template-preview-img" onclick="openTemplateImageZoom('${tpl.id}')" title="اضغط لتكبير صورة الجدول">
+            <div style="font-size:7.6pt;color:#475569;margin-top:6px;">${tpl.columns.length} أعمدة · اضغط على الصورة لتكبيرها قبل التنزيل</div>
           </div>
-          <div id="tpl_action_${tpl.id}" style="display:flex;gap:8px;align-items:center;">
+          <div id="tpl_action_${tpl.id}">
             ${actionBtnHtml}
           </div>
         </div>
@@ -1406,7 +1487,7 @@
     const btn = document.getElementById(`dl_btn_${templateId}`);
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "⏳ جاري الفحص...";
+      btn.textContent = "⏳ جاري التحقق من الإنترنت...";
     }
 
     const hasInternet = await checkInternetConnectionForDownload();
@@ -1415,7 +1496,7 @@
         btn.disabled = false;
         btn.textContent = "⬇️ تنزيل";
       }
-      alert("⚠️ لا يوجد اتصال بالإنترنت حالياً. يجب توفر الإنترنت لتنزيل القالب.");
+      alert("⚠️ لا يوجد اتصال بالإنترنت حالياً. يجب توفر الإنترنت لتنزيل الجدول.");
       return;
     }
 
@@ -1424,14 +1505,14 @@
 
     const actionBox = document.getElementById(`tpl_action_${templateId}`);
     if (actionBox) {
-      actionBox.innerHTML = `<button type="button" class="btn btn-green" onclick="applyDownloadedTemplate('${templateId}')">➕ إضافة</button>`;
+      actionBox.innerHTML = `<button type="button" class="btn btn-green" style="width:100%;padding:7px 10px;" onclick="applyDownloadedTemplate('${templateId}')">➕ إضافة إلى الجدول</button>`;
     }
     renderTemplatesList();
   }
 
   function applyDownloadedTemplate(templateId) {
     if (!downloadedTemplateIds.has(templateId)) {
-      alert("يرجى تنزيل القالب أولاً.");
+      alert("يرجى تنزيل الجدول أولاً.");
       return;
     }
     const tpl = ALL_TEMPLATES.find(t => t.id === templateId);
@@ -1472,7 +1553,7 @@
     renumberAllRows();
     updateSummaryStrip();
     scheduleCloudSave();
-    recordUserActivityInFirestore("إضافة قالب", `تمت إضافة ${tpl.name} إلى الجدول`);
+    recordUserActivityInFirestore("إضافة جدول", `تمت إضافة ${tpl.name} (${tpl.shape}) إلى الجدول`);
     closeTemplatesModal();
   }
 
