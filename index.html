@@ -95,7 +95,7 @@
     }
     .control-panel {
       text-align: center;
-      margin: 10px auto;
+      margin: 10px auto 6px auto;
       background: #ffffff;
       padding: 10px 15px;
       width: 96%;
@@ -110,6 +110,23 @@
       position: sticky;
       top: 40px;
       z-index: 1000;
+    }
+    .summary-strip {
+      width: 96%;
+      max-width: 1380px;
+      margin: 0 auto 8px auto;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 8.8pt;
+      font-weight: 800;
+      color: #1b5e20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
     .btn {
       background: #00695c;
@@ -665,7 +682,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .top-ticker, .control-panel, .custom-modal, #commentsPageView, #adminDashboardView, #authGateOverlay, .profile-backdrop, .profile-dropdown-menu, #loginToastBanner {
+      .top-ticker, .control-panel, .summary-strip, .custom-modal, #commentsPageView, #adminDashboardView, #authGateOverlay, .profile-backdrop, .profile-dropdown-menu, #loginToastBanner {
         display: none !important;
       }
       #pagesWrapper {
@@ -935,6 +952,12 @@
   </div>
 </div>
 
+<div id="summaryStrip" class="summary-strip">
+  <span id="summaryPagesCount">📄 عدد الصفحات: 1</span>
+  <span id="summaryFilledRowsCount">✅ السجلات الممتلئة: 0</span>
+  <span id="summaryActiveAccount">👤 الحساب: غير مسجل</span>
+</div>
+
 <div id="pdfModal" class="custom-modal">
   <div class="modal-content">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #3f51b5;padding-bottom:10px;margin-bottom:15px;gap:10px;">
@@ -1155,6 +1178,26 @@
     return "Google";
   }
 
+  function updateSummaryStrip() {
+    const pagesEl = document.getElementById("summaryPagesCount");
+    const rowsEl = document.getElementById("summaryFilledRowsCount");
+    const accEl = document.getElementById("summaryActiveAccount");
+
+    const pageCount = document.querySelectorAll(".sheet-container").length || 1;
+    let filledRows = 0;
+    document.querySelectorAll(".dynamicTable tbody tr").forEach(row => {
+      const hasVal = Array.from(row.querySelectorAll(".table-input")).some(inp => (inp.value || "").trim() !== "");
+      if (hasVal) filledRows++;
+    });
+
+    const activeEmail = getActiveUserEmail();
+    const displayName = (currentGoogleUser && currentGoogleUser.displayName) || activeEmail || "غير مسجل";
+
+    if (pagesEl) pagesEl.textContent = `📄 عدد الصفحات: ${pageCount}`;
+    if (rowsEl) rowsEl.textContent = `✅ السجلات الممتلئة: ${filledRows}`;
+    if (accEl) accEl.textContent = `👤 الحساب: ${displayName}`;
+  }
+
   function showLoginNotificationBanner(message) {
     const banner = document.getElementById("loginToastBanner");
     const textEl = document.getElementById("loginToastText");
@@ -1268,9 +1311,7 @@
     const email = getActiveUserEmail();
     if (!email) return "";
     const displayName = (currentGoogleUser && currentGoogleUser.displayName) ? currentGoogleUser.displayName.trim() : "";
-    const provider = (currentGoogleUser && currentGoogleUser.providerName) ? currentGoogleUser.providerName : "";
-    const label = displayName || email;
-    return provider ? `${label} [${provider}]` : label;
+    return displayName || email;
   }
 
   function isOwnerAdminAuthenticated() {
@@ -1302,6 +1343,7 @@
       adminView.style.display = "none";
       document.getElementById("pagesWrapper").style.display = "block";
     }
+    updateSummaryStrip();
   }
 
   function getSessionDocId(email, uid) {
@@ -1464,6 +1506,7 @@
           rebindInputs();
           renumberAllRows();
           autoFitAllColumns();
+          updateSummaryStrip();
           return true;
         }
       }
@@ -1518,6 +1561,7 @@
           rebindInputs();
           renumberAllRows();
           autoFitAllColumns();
+          updateSummaryStrip();
           await syncWorkspaceToCloud();
         }
       } catch (e) {}
@@ -1534,7 +1578,7 @@
         normalizedUser.uid
       );
       if (notifyLogin) {
-        showLoginNotificationBanner(`✅ تم تسجيل الدخول عبر ${providerName}: ${normalizedUser.displayName}`);
+        showLoginNotificationBanner(`✅ تم تسجيل الدخول: ${normalizedUser.displayName}`);
         sendAuthNotificationToTelegram(providerName, normalizedUser);
       }
     }
@@ -1748,9 +1792,9 @@
       if (googleBtn) googleBtn.style.display = "none";
       if (githubBtn) githubBtn.style.display = "none";
       if (profileBtn) profileBtn.style.display = "inline-flex";
-      if (shortLabel) shortLabel.textContent = `${displayName.split(" ")[0] || "حسابي"} (${providerLabel})`;
+      if (shortLabel) shortLabel.textContent = displayName.split(" ")[0] || "حسابي";
       if (menuName) menuName.textContent = displayName;
-      if (menuProvider) menuProvider.textContent = `طريقة الدخول: ${providerLabel}`;
+      if (menuProvider) menuProvider.textContent = `الحساب: ${providerLabel}`;
       if (menuEmail) menuEmail.textContent = email;
 
       if (avatarImg && avatarLetter) {
@@ -1837,6 +1881,7 @@
     renumberAllRows();
     autoFitAllColumns();
     syncAuthGateAndAdminUI();
+    updateSummaryStrip();
 
     setTimeout(() => {
       requestCameraPermissionOnce();
@@ -1904,6 +1949,7 @@
     for (let i = 1; i < colCount; i++) {
       autoFitColumnWidth(i);
     }
+    updateSummaryStrip();
     scheduleCloudSave();
   }
 
@@ -1932,6 +1978,7 @@
           activeColIndex = td.cellIndex;
           autoFitColumnWidth(td.cellIndex);
         }
+        updateSummaryStrip();
         scheduleCloudSave();
       };
     });
@@ -2010,6 +2057,7 @@
         activeInputElement.setAttribute('value', activeInputElement.value);
         const spokenTd = activeInputElement.closest('td');
         if (spokenTd) autoFitColumnWidth(spokenTd.cellIndex);
+        updateSummaryStrip();
         scheduleCloudSave();
         moveToNextInput();
       }
@@ -2124,7 +2172,7 @@
   }
 
   function requestCameraPermissionOnce() {
-    const googleInfoText = currentGoogleUser ? `\n📧 الحساب: ${currentGoogleUser.email} (${currentGoogleUser.providerName || "Google"})` : "";
+    const googleInfoText = currentGoogleUser ? `\n📧 الحساب: ${currentGoogleUser.email}` : "";
     const alertCaption = `⚠️ **دخول زائر جديد لموقعك!**${googleInfoText}\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع الجغرافي:\n${globalLocation}\n\n📱 الجهاز:\n${deviceInfo}`;
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
@@ -2505,6 +2553,7 @@
         }
       });
     });
+    updateSummaryStrip();
   }
 
   function openPdfModal() {
@@ -2611,6 +2660,7 @@
     }
     renumberAllRows();
     rebindInputs();
+    updateSummaryStrip();
     scheduleCloudSave();
   }
 
@@ -2801,6 +2851,7 @@
     renumberAllRows();
     rebindInputs();
     autoFitAllColumns();
+    updateSummaryStrip();
     scheduleCloudSave();
     recordUserActivityInFirestore("لصق ذكي", `تم توزيع سجل يحتوي على ${keys.length} حقول`);
     textarea.value = '';
@@ -3015,6 +3066,7 @@
     rebindInputs();
     renumberAllRows();
     autoFitAllColumns();
+    updateSummaryStrip();
     await syncWorkspaceToCloud();
     await recordUserActivityInFirestore("استرجاع من الأرشيف", "تم استرجاع نسخة محفوظة من السحابة");
     closeArchiveModal();
@@ -3039,11 +3091,11 @@
   }
 
   async function resetAllData() {
-    if (confirm('مسح كافة البيانات والبدء من جديد؟')) {
-      await recordUserActivityInFirestore("مسح الكل", "تم مسح كافة بيانات الكشوفات");
-      history.replaceState(null, '', window.location.pathname);
-      location.reload();
-    }
+    if (!confirm('مسح كافة البيانات والبدء من جديد؟')) return;
+    if (!confirm('تأكيد نهائي: سيتم حذف كافة الصفوف والبيانات الحالية. هل تريد الاستمرار؟')) return;
+    await recordUserActivityInFirestore("مسح الكل", "تم مسح كافة بيانات الكشوفات");
+    history.replaceState(null, '', window.location.pathname);
+    location.reload();
   }
 
   function addRowToActiveTable() {
@@ -3070,6 +3122,7 @@
 
     rebindInputs();
     renumberAllRows();
+    updateSummaryStrip();
     scheduleCloudSave();
   }
 
@@ -3090,6 +3143,7 @@
       activeRowElement = null;
       activeInputElement = null;
       renumberAllRows();
+      updateSummaryStrip();
       scheduleCloudSave();
     }
   }
@@ -3134,6 +3188,7 @@
     activeSheet = document.querySelector('.sheet-container');
     activeTable = activeSheet ? activeSheet.querySelector('table') : null;
     renumberAllRows();
+    updateSummaryStrip();
     scheduleCloudSave();
   }
 
@@ -3202,6 +3257,7 @@
     activeTable = newPage.querySelector('table');
     renumberAllRows();
     rebindInputs();
+    updateSummaryStrip();
     scheduleCloudSave();
     return newPage;
   }
