@@ -1153,6 +1153,7 @@
   let cloudSaveTimer = null;
   let lastLoggedInSessionKey = null;
   let loginBannerTimeout = null;
+  let pendingGithubCredential = null;
 
   function detectProviderLabel(user) {
     const providerId = (user && user.providerId) ||
@@ -1626,10 +1627,29 @@
       }
 
       const result = await firebaseAuth.signInWithPopup(provider);
+
+      if (result && result.user && pendingGithubCredential) {
+        try {
+          await result.user.linkWithCredential(pendingGithubCredential);
+          pendingGithubCredential = null;
+          showLoginNotificationBanner("✅ تم ربط حساب GitHub مع حساب Google بنجاح.");
+        } catch (linkErr) {
+          pendingGithubCredential = null;
+        }
+      }
+
       if (result && result.user) {
         await applyAuthenticatedUserState(result.user, true);
       }
     } catch (error) {
+      if (error.code === "auth/account-exists-with-different-credential" && error.credential) {
+        pendingGithubCredential = error.credential;
+        const msg = "هذا البريد مسجل مسبقاً بحساب جوجل. اضغط (تسجيل الدخول بحساب جوجل) الآن وسيتم ربط حساب غيت هب تلقائياً.";
+        if (statusEl) statusEl.textContent = msg;
+        alert(msg);
+        return;
+      }
+
       const msg = error.code === "auth/account-exists-with-different-credential"
         ? "هذا البريد مسجل مسبقاً بطريقة دخول أخرى. جرّب المزود الآخر أو اربط الحسابين من إعدادات Firebase."
         : (error.message || "تعذر تسجيل الدخول.");
