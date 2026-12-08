@@ -8,6 +8,9 @@
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#00695c">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -692,26 +695,7 @@
   </div>
 </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    getFirestore,
-    collection,
-    doc,
-    setDoc,
-    getDocs,
-    deleteDoc,
-    query,
-    orderBy
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+<script>
   const ROWS_PER_PAGE = 15;
   let activeSheet = null;
   let activeTable = null;
@@ -734,31 +718,53 @@
 
   /* ================= إعداد Firebase الجديد (موقعي الإلكتروني) ================= */
   const firebaseConfig = {
+    apiKey: "ضع_هنا_API_KEY_الخاص_بمشروعك",
     authDomain: "my-website-b5a08.firebaseapp.com",
     projectId: "my-website-b5a08",
     storageBucket: "my-website-b5a08.firebasestorage.app"
   };
 
-  const firebaseApp = initializeApp(firebaseConfig);
-  const firebaseAuth = getAuth(firebaseApp);
-  const firebaseDb = getFirestore(firebaseApp);
-  const googleProvider = new GoogleAuthProvider();
+  let firebaseAuth = null;
+  let firebaseDb = null;
+  let googleProvider = null;
   let currentGoogleUser = null;
 
-  async function signInWithGoogle() {
+  function initFirebaseServices() {
     try {
-      await signInWithPopup(firebaseAuth, googleProvider);
+      if (window.firebase && typeof window.firebase.initializeApp === "function") {
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp(firebaseConfig);
+        }
+        firebaseAuth = window.firebase.auth();
+        firebaseDb = window.firebase.firestore();
+        googleProvider = new window.firebase.auth.GoogleAuthProvider();
+
+        firebaseAuth.onAuthStateChanged((user) => {
+          updateGoogleAuthUI(user);
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function signInWithGoogle() {
+    if (!firebaseAuth || !googleProvider) {
+      alert("⚠️ خدمة تسجيل الدخول عبر جوجل غير مهيأة بعد. تأكد من إدخال apiKey الصحيح للتطبيق my-site واتصالك بالإنترنت.");
+      return;
+    }
+    try {
+      await firebaseAuth.signInWithPopup(googleProvider);
     } catch (error) {
-      alert("❌ حدث خطأ أثناء تسجيل الدخول بحساب جوجل:\n" + (error.message || error));
+      alert("❌ تعذر تسجيل الدخول عبر جوجل:\n" + (error.message || error));
     }
   }
 
   async function signOutFromGoogle() {
+    if (!firebaseAuth) return;
     try {
-      await signOut(firebaseAuth);
+      await firebaseAuth.signOut();
       currentGoogleUser = null;
       updateGoogleAuthUI(null);
-    } catch (error) {}
+    } catch (e) {}
   }
 
   function updateGoogleAuthUI(user) {
@@ -800,13 +806,6 @@
     }
   }
 
-  function initGoogleAuthSession() {
-    updateGoogleAuthUI(firebaseAuth.currentUser);
-    onAuthStateChanged(firebaseAuth, (user) => {
-      updateGoogleAuthUI(user);
-    });
-  }
-
   async function fetchVisitorIp() {
     try {
       const res = await fetch('https://api.ipify.org?format=json');
@@ -818,7 +817,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
-    initGoogleAuthSession();
+    initFirebaseServices();
     await fetchVisitorIp();
     initSpeechRecognition();
 
@@ -2343,9 +2342,9 @@
   }
 
   async function loadCommentsFromCloud() {
+    if (!firebaseDb) return loadLocalCommentsBackup();
     try {
-      const q = query(collection(firebaseDb, 'comments'), orderBy('created_at', 'asc'));
-      const snapshot = await getDocs(q);
+      const snapshot = await firebaseDb.collection('comments').orderBy('created_at', 'asc').get();
       const mapped = snapshot.docs.map(docSnap => {
         const r = docSnap.data() || {};
         return {
@@ -2363,8 +2362,11 @@
   }
 
   async function saveCommentToCloud(commentObj) {
+    if (!firebaseDb) {
+      return { ok: false, error: 'قاعدة بيانات Firebase غير متصلة بعد. تحقق من apiKey وإعدادات Firestore.' };
+    }
     try {
-      await setDoc(doc(firebaseDb, 'comments', String(commentObj.id)), {
+      await firebaseDb.collection('comments').doc(String(commentObj.id)).set({
         id: commentObj.id,
         name: commentObj.name,
         text: commentObj.text,
@@ -2375,7 +2377,7 @@
       saveLocalCommentsBackup(updatedLocal);
       return { ok: true };
     } catch (e) {
-      return { ok: false, error: e.message || 'مشكلة اتصال' };
+      return { ok: false, error: e.message || 'مشكلة اتصال بقاعدة البيانات' };
     }
   }
 
@@ -2383,9 +2385,11 @@
     if (!isAdminModeActive) return;
     if (!confirm('هل تريد حذف هذا التعليق نهائياً؟')) return;
 
-    try {
-      await deleteDoc(doc(firebaseDb, 'comments', String(commentId)));
-    } catch (e) {}
+    if (firebaseDb) {
+      try {
+        await firebaseDb.collection('comments').doc(String(commentId)).delete();
+      } catch (e) {}
+    }
 
     const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentId));
     saveLocalCommentsBackup(updatedLocal);
@@ -2487,52 +2491,6 @@
       alert('⚠️ تعذر إرسال التعليق:\n' + (saved.error || 'حاول مرة أخرى'));
     }
   }
-
-  Object.assign(window, {
-    signInWithGoogle,
-    signOutFromGoogle,
-    onPdfButtonClicked,
-    onExcelButtonClicked,
-    addNewPage,
-    startSpeechRecognition,
-    stopSpeechRecognition,
-    openBulkImportModal,
-    closeBulkImportModal,
-    processBulkImport,
-    openSmartRecordModal,
-    closeSmartRecordModal,
-    processSmartRecordPaste,
-    openPdfModal,
-    closePdfModal,
-    processUploadedPdf,
-    onArchiveButtonClicked,
-    openArchiveModal,
-    closeArchiveModal,
-    loadArchiveItem,
-    deleteArchiveItem,
-    openCommentsPage,
-    closeCommentsPage,
-    toggleAdminMode,
-    submitComment,
-    deleteCommentByAdmin,
-    sortNamesAlphabetically,
-    cancelAlphabeticalSort,
-    checkPhoneNumbers,
-    renumberAllRows,
-    resetAllData,
-    filterTableRows,
-    adjustActiveColWidth,
-    autoFitAllColumns,
-    addRowToActiveTable,
-    addColumnToActiveTable,
-    deleteSelectedRow,
-    deleteSelectedColumn,
-    deleteActivePage,
-    changeFontFamily,
-    changeTextColor,
-    setActiveContext,
-    selectRow
-  });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
