@@ -470,7 +470,7 @@
       overflow: hidden;
     }
     th {
-      background-color: #d1d8e0 !important;
+      background-color: #d1d8e0;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
       color: #111;
@@ -478,7 +478,7 @@
       cursor: pointer;
     }
     tr:nth-child(even) {
-      background-color: #f8f9fa !important;
+      background-color: #f8f9fa;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -844,13 +844,16 @@
 </div>
 
 <div id="templatesModal" class="custom-modal">
-  <div class="modal-content" style="max-width:960px;background:#f8fafc;">
+  <div class="modal-content" style="max-width:980px;background:#f8fafc;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a148c;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
       <div>
         <h3 style="margin:0;color:#4a148c;font-size:13pt;">📋 مكتبة الجداول المتنوعة (210 جداول مختلفة)</h3>
-        <div style="font-size:8pt;color:#64748b;margin-top:2px;">تظهر صورة معاينة لكل جدول قبل التنزيل — يتطلب إنترنت للتنزيل ثم الإضافة إلى الجدول</div>
+        <div style="font-size:8pt;color:#64748b;margin-top:2px;">كل عمود بتصميم ولون وشكل مختلف عن الآخر — تظهر صورة المعاينة قبل التنزيل</div>
       </div>
-      <button type="button" class="btn btn-red" onclick="closeTemplatesModal()">✖ إغلاق</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-teal" onclick="returnToDefaultTableFromTemplates()">🏠 العودة إلى الرئيسية</button>
+        <button type="button" class="btn btn-red" onclick="closeTemplatesModal()">✖ إغلاق</button>
+      </div>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
@@ -866,12 +869,12 @@
     </div>
 
     <div id="templatesStatusBar" style="font-size:8.8pt;font-weight:800;color:#004d40;margin-bottom:10px;background:#e0f2f1;padding:7px 12px;border-radius:7px;"></div>
-    <div id="templatesListContainer" style="max-height:62vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:11px;padding:2px;"></div>
+    <div id="templatesListContainer" style="max-height:62vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:11px;padding:2px;"></div>
   </div>
 </div>
 
 <div id="templateImageZoomModal" class="custom-modal" onclick="closeTemplateImageZoom()">
-  <div class="modal-content" style="max-width:760px;background:#ffffff;" onclick="event.stopPropagation()">
+  <div class="modal-content" style="max-width:780px;background:#ffffff;" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a148c;padding-bottom:8px;margin-bottom:10px;gap:10px;">
       <strong id="zoomedTemplateTitle" style="color:#4a148c;font-size:11pt;">معاينة صورة الجدول</strong>
       <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeTemplateImageZoom()">✖ إغلاق</button>
@@ -1241,6 +1244,7 @@
 
   const downloadedTemplateIds = new Set();
   const templateImageCache = new Map();
+  let defaultTableHtmlSnapshot = null;
 
   const UNIQUE_COLUMN_BANK = [
     "العنوان", "الاسم الكامل", "الرمز", "المرجع", "التاريخ", "الوقت", "المدة",
@@ -1251,6 +1255,19 @@
     "الدورة", "المرحلة", "المصدر", "الوجهة", "الوسيلة", "الرقم التسلسلي",
     "الملاحظة", "التوصية", "الاعتماد", "المراجعة", "التحديث", "البطاقة",
     "الهاتف", "البريد", "المقر", "الباقة", "السعة", "السرعة", "الحد الأقصى"
+  ];
+
+  const COLUMN_VISUAL_STYLES = [
+    { headerBg: "#0f172a", headerColor: "#f8fafc", cellBg: "#f8fafc", textColor: "#0f172a", borderColor: "#334155", align: "right", styleName: "داكن رسمي" },
+    { headerBg: "#0369a1", headerColor: "#ffffff", cellBg: "#f0f9ff", textColor: "#0c4a6e", borderColor: "#0284c7", align: "center", styleName: "أزرق سماوي" },
+    { headerBg: "#047857", headerColor: "#ecfdf5", cellBg: "#f0fdf4", textColor: "#064e3b", borderColor: "#059669", align: "center", styleName: "زمردي هادئ" },
+    { headerBg: "#b45309", headerColor: "#fffbeb", cellBg: "#fffbeb", textColor: "#78350f", borderColor: "#d97706", align: "center", styleName: "ذهبي دافئ" },
+    { headerBg: "#6d28d9", headerColor: "#f5f3ff", cellBg: "#faf5ff", textColor: "#4c1d95", borderColor: "#7c3aed", align: "right", styleName: "بنفسجي ملكي" },
+    { headerBg: "#be123c", headerColor: "#fff1f2", cellBg: "#fff1f2", textColor: "#881337", borderColor: "#e11d48", align: "center", styleName: "قرمزي أنيق" },
+    { headerBg: "#0f766e", headerColor: "#f0fdfa", cellBg: "#f0fdfa", textColor: "#134e4a", borderColor: "#0d9488", align: "left", styleName: "فيروزي حديث" },
+    { headerBg: "#374151", headerColor: "#f9fafb", cellBg: "#ffffff", textColor: "#111827", borderColor: "#6b7280", align: "center", styleName: "رمادي فولاذي" },
+    { headerBg: "#1d4ed8", headerColor: "#eff6ff", cellBg: "#eef2ff", textColor: "#1e3a8a", borderColor: "#2563eb", align: "right", styleName: "نيلي واضح" },
+    { headerBg: "#9a3412", headerColor: "#fff7ed", cellBg: "#fff7ed", textColor: "#7c2d12", borderColor: "#ea580c", align: "center", styleName: "نحاسي بارز" }
   ];
 
   const TEMPLATE_SHAPE_PROFILES = [
@@ -1287,7 +1304,8 @@
         const wave = Math.sin(num * 1.7 + idx * 2.3);
         const widthOffset = Math.round(wave * 34) + ((num + idx * 5) % 19);
         const width = Math.max(62, Math.min(220, profile.baseWidth + widthOffset));
-        return { title, width };
+        const visual = COLUMN_VISUAL_STYLES[(num * 3 + idx * 2) % COLUMN_VISUAL_STYLES.length];
+        return { title, width, visual };
       })
     };
   }
@@ -1318,57 +1336,62 @@
     }
 
     const canvas = document.createElement("canvas");
-    canvas.width = 520;
-    canvas.height = 190;
+    canvas.width = 540;
+    canvas.height = 195;
     const ctx = canvas.getContext("2d");
 
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = tpl.accent;
-    ctx.fillRect(0, 0, canvas.width, 8);
+    ctx.fillRect(0, 0, canvas.width, 7);
 
     ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 14px Cairo, sans-serif";
+    ctx.font = "bold 13.5px Cairo, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(`${tpl.name} (${tpl.shape} · ${tpl.columns.length} أعمدة)`, canvas.width - 14, 28);
+    ctx.fillText(`${tpl.name} · كل عمود بنمط مختلف (${tpl.columns.length} أعمدة)`, canvas.width - 14, 27);
 
     const padX = 12;
-    const topY = 40;
+    const topY = 39;
     const tableW = canvas.width - padX * 2;
-    const headerH = 28;
+    const headerH = 30;
     const rowH = 22;
     const previewRows = 4;
 
     const totalColUnits = tpl.columns.reduce((acc, c) => acc + Math.max(55, c.width), 0);
     let cursorX = padX + tableW;
 
-    ctx.font = "bold 11px Cairo, sans-serif";
-    ctx.textAlign = "center";
-
-    tpl.columns.forEach((col, idx) => {
+    tpl.columns.forEach((col) => {
       const colW = ((Math.max(55, col.width)) / totalColUnits) * tableW;
       const xLeft = cursorX - colW;
+      const v = col.visual;
 
-      ctx.fillStyle = idx % 2 === 0 ? "#e2e8f0" : "#cbd5e1";
+      ctx.fillStyle = v.headerBg;
       ctx.fillRect(xLeft, topY, colW, headerH);
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = v.borderColor;
+      ctx.lineWidth = 1.4;
       ctx.strokeRect(xLeft, topY, colW, headerH);
 
-      ctx.fillStyle = "#0f172a";
+      ctx.fillStyle = v.headerColor;
+      ctx.font = "bold 10.5px Cairo, sans-serif";
+      ctx.textAlign = "center";
       const label = col.title.length > 10 ? col.title.slice(0, 9) + "…" : col.title;
-      ctx.fillText(label, xLeft + colW / 2, topY + 18, Math.max(18, colW - 6));
+      ctx.fillText(label, xLeft + colW / 2, topY + 19, Math.max(18, colW - 6));
 
       for (let r = 0; r < previewRows; r++) {
         const yRow = topY + headerH + r * rowH;
-        ctx.fillStyle = r % 2 === 0 ? "#ffffff" : "#f8fafc";
+        ctx.fillStyle = r % 2 === 0 ? v.cellBg : "#ffffff";
         ctx.fillRect(xLeft, yRow, colW, rowH);
-        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeStyle = v.borderColor;
+        ctx.lineWidth = 0.9;
         ctx.strokeRect(xLeft, yRow, colW, rowH);
 
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(xLeft + 5, yRow + 8, Math.max(10, colW - 10), 5);
+        ctx.fillStyle = v.textColor;
+        ctx.font = "bold 9px Cairo, sans-serif";
+        ctx.textAlign = v.align === "left" ? "left" : (v.align === "right" ? "right" : "center");
+        const sampleTxt = r === 0 ? v.styleName : "—";
+        const tx = v.align === "left" ? xLeft + 5 : (v.align === "right" ? xLeft + colW - 5 : xLeft + colW / 2);
+        ctx.fillText(sampleTxt, tx, yRow + 14, Math.max(14, colW - 10));
       }
 
       cursorX = xLeft;
@@ -1427,6 +1450,24 @@
     document.getElementById("templatesModal").style.display = "none";
   }
 
+  function returnToDefaultTableFromTemplates() {
+    if (defaultTableHtmlSnapshot) {
+      document.getElementById("pagesWrapper").innerHTML = defaultTableHtmlSnapshot;
+      const firstSheet = document.querySelector(".sheet-container");
+      if (firstSheet) {
+        activeSheet = firstSheet;
+        activeTable = firstSheet.querySelector("table");
+        const firstInput = firstSheet.querySelector(".table-input");
+        if (firstInput) setActiveInput(firstInput);
+      }
+      rebindInputs();
+      renumberAllRows();
+      updateSummaryStrip();
+      scheduleCloudSave();
+    }
+    closeTemplatesModal();
+  }
+
   function renderTemplatesList() {
     const container = document.getElementById("templatesListContainer");
     const statusBar = document.getElementById("templatesStatusBar");
@@ -1470,7 +1511,7 @@
               <span style="background:${tpl.badgeBg};color:${tpl.accent};font-size:7.5pt;font-weight:900;padding:2px 8px;border-radius:999px;">${tpl.shape} · ${tpl.layoutTag}</span>
             </div>
             <img src="${previewImgSrc}" alt="صورة ${tpl.name}" class="template-preview-img" onclick="openTemplateImageZoom('${tpl.id}')" title="اضغط لتكبير صورة الجدول">
-            <div style="font-size:7.6pt;color:#475569;margin-top:6px;">${tpl.columns.length} أعمدة · اضغط على الصورة لتكبيرها قبل التنزيل</div>
+            <div style="font-size:7.6pt;color:#475569;margin-top:6px;">${tpl.columns.length} أعمدة بتصميم مختلف لكل عمود</div>
           </div>
           <div id="tpl_action_${tpl.id}">
             ${actionBtnHtml}
@@ -1526,7 +1567,10 @@
           ? theadRow.cells[0].outerHTML
           : `<th style="width:35px;">م</th>`;
         const newColsHtml = tpl.columns
-          .map(col => `<th style="width:${col.width}px;" contenteditable="true">${col.title}</th>`)
+          .map(col => {
+            const v = col.visual;
+            return `<th style="width:${col.width}px;background:${v.headerBg} !important;color:${v.headerColor} !important;border-color:${v.borderColor};text-align:${v.align};" contenteditable="true">${col.title}</th>`;
+          })
           .join("");
         theadRow.innerHTML = serialTh + newColsHtml;
       }
@@ -1540,9 +1584,11 @@
 
           let rowCellsHtml = `<td>${serialNum}</td>`;
           for (let i = 0; i < tpl.columns.length; i++) {
+            const col = tpl.columns[i];
+            const v = col.visual;
             const val = savedValues[i] || "";
             const safeVal = val.replace(/"/g, "&quot;");
-            rowCellsHtml += `<td><input type="text" class="table-input" value="${safeVal}"></td>`;
+            rowCellsHtml += `<td style="background:${v.cellBg};border-color:${v.borderColor};"><input type="text" class="table-input" style="color:${v.textColor};text-align:${v.align};" value="${safeVal}"></td>`;
           }
           row.innerHTML = rowCellsHtml;
         });
@@ -1892,34 +1938,6 @@
     } catch (e) {}
   }
 
-  async function loadWorkspaceFromCloudByEmail(email) {
-    if (!firebaseDb || !email) return false;
-    const docId = getWorkspaceDocIdForEmail(email);
-    try {
-      const snap = await firebaseDb.collection("user_workspaces").doc(docId).get();
-      if (snap.exists) {
-        const data = snap.data() || {};
-        const htmlContent = data.currentHtml || data.html;
-        if (htmlContent) {
-          document.getElementById("pagesWrapper").innerHTML = htmlContent;
-          const firstSheet = document.querySelector(".sheet-container");
-          if (firstSheet) {
-            activeSheet = firstSheet;
-            activeTable = firstSheet.querySelector("table");
-            const firstInput = firstSheet.querySelector(".table-input");
-            if (firstInput) setActiveInput(firstInput);
-          }
-          rebindInputs();
-          renumberAllRows();
-          autoFitAllColumns();
-          updateSummaryStrip();
-          return true;
-        }
-      }
-    } catch (e) {}
-    return false;
-  }
-
   const firebaseConfig = {
     apiKey: "AIzaSyBiDHDGRUJ96KfyNDeWK-swtgX_UkqvPNQ",
     authDomain: "my-website-b5a08.firebaseapp.com",
@@ -1956,22 +1974,6 @@
     await markUserSessionActive(normalizedUser);
     await saveKnownAccountEmailToCloud(normalizedUser.email, normalizedUser.displayName, providerName);
     await renderOtherKnownEmailsInProfileMenu(normalizedUser.email);
-
-    const loaded = await loadWorkspaceFromCloudByEmail(normalizedUser.email);
-    if (!loaded && window.location.hash && window.location.hash.includes("#data=")) {
-      try {
-        const encodedData = window.location.hash.replace("#data=", "");
-        const decodedHtml = decodeURIComponent(escape(atob(encodedData)));
-        if (decodedHtml) {
-          document.getElementById("pagesWrapper").innerHTML = decodedHtml;
-          rebindInputs();
-          renumberAllRows();
-          autoFitAllColumns();
-          updateSummaryStrip();
-          await syncWorkspaceToCloud();
-        }
-      } catch (e) {}
-    }
 
     const sessionKey = `${providerName}:${normalizedUser.uid || normalizedUser.email}`;
     if (lastLoggedInSessionKey !== sessionKey) {
@@ -2042,7 +2044,6 @@
             if (fallback && fallback.email) {
               currentGoogleUser = fallback;
               updateGoogleAuthUI(fallback);
-              await loadWorkspaceFromCloudByEmail(fallback.email);
               await renderOtherKnownEmailsInProfileMenu(fallback.email);
             } else {
               currentGoogleUser = null;
@@ -2286,6 +2287,7 @@
 
     renumberAllRows();
     autoFitAllColumns();
+    defaultTableHtmlSnapshot = document.getElementById('pagesWrapper').innerHTML;
     syncAuthGateAndAdminUI();
     updateSummaryStrip();
 
