@@ -718,10 +718,13 @@
 
   /* ================= إعداد Firebase الجديد (موقعي الإلكتروني) ================= */
   const firebaseConfig = {
-    apiKey: "ضع_هنا_API_KEY_الخاص_بمشروعك",
+    apiKey: "AIzaSyBiDHDGRUJ96KfyNDeWK-swtgX_UkqvPNQ",
     authDomain: "my-website-b5a08.firebaseapp.com",
     projectId: "my-website-b5a08",
-    storageBucket: "my-website-b5a08.firebasestorage.app"
+    storageBucket: "my-website-b5a08.firebasestorage.app",
+    messagingSenderId: "725379108734",
+    appId: "1:725379108734:web:8c02f22fc0078558ce6d2f",
+    measurementId: "G-FNG9Y66HWM"
   };
 
   let firebaseAuth = null;
@@ -748,7 +751,7 @@
 
   async function signInWithGoogle() {
     if (!firebaseAuth || !googleProvider) {
-      alert("⚠️ خدمة تسجيل الدخول عبر جوجل غير مهيأة بعد. تأكد من إدخال apiKey الصحيح للتطبيق my-site واتصالك بالإنترنت.");
+      alert("⚠️ تعذر تهيئة خدمة تسجيل الدخول. تحقق من اتصالك بالإنترنت.");
       return;
     }
     try {
@@ -2363,7 +2366,7 @@
 
   async function saveCommentToCloud(commentObj) {
     if (!firebaseDb) {
-      return { ok: false, error: 'قاعدة بيانات Firebase غير متصلة بعد. تحقق من apiKey وإعدادات Firestore.' };
+      return { ok: false, error: 'قاعدة بيانات Firebase غير متصلة بعد. تحقق من إعدادات Firestore.' };
     }
     try {
       await firebaseDb.collection('comments').doc(String(commentObj.id)).set({
