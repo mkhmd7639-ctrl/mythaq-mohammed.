@@ -8,7 +8,6 @@
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#00695c">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -693,7 +692,26 @@
   </div>
 </div>
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    setDoc,
+    getDocs,
+    deleteDoc,
+    query,
+    orderBy
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
   const ROWS_PER_PAGE = 15;
   let activeSheet = null;
   let activeTable = null;
@@ -714,39 +732,33 @@
   let isListening = false;
   let manualStop = false;
 
-  /* ================= إعداد Supabase وتسجيل الدخول الحصري عبر جوجل ================= */
-  const SUPABASE_URL = "https://uvqwpgnaedlypxnfwhsq.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2cXdwZ25hZWRseXB4bmZ3aHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDU2MTYsImV4cCI6MjExMjIyMTYxNn0.aMZmf2b0lVRct8Bj5X1CEFGAt6eFutHrP85_8pd5Aws";
-  const GOOGLE_REDIRECT_URL = window.location.href.split('#')[0];
+  /* ================= إعداد Firebase الجديد (موقعي الإلكتروني) ================= */
+  const firebaseConfig = {
+    authDomain: "my-website-b5a08.firebaseapp.com",
+    projectId: "my-website-b5a08",
+    storageBucket: "my-website-b5a08.firebasestorage.app"
+  };
 
-  let supabaseClient = null;
+  const firebaseApp = initializeApp(firebaseConfig);
+  const firebaseAuth = getAuth(firebaseApp);
+  const firebaseDb = getFirestore(firebaseApp);
+  const googleProvider = new GoogleAuthProvider();
   let currentGoogleUser = null;
 
-  if (window.supabase && typeof window.supabase.createClient === "function") {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
-
   async function signInWithGoogle() {
-    if (!supabaseClient) {
-      alert("⚠️ تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصالك بالإنترنت وأعد المحاولة.");
-      return;
-    }
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: GOOGLE_REDIRECT_URL
-      }
-    });
-    if (error) {
-      alert("❌ حدث خطأ أثناء تسجيل الدخول بحساب جوجل:\n" + error.message);
+    try {
+      await signInWithPopup(firebaseAuth, googleProvider);
+    } catch (error) {
+      alert("❌ حدث خطأ أثناء تسجيل الدخول بحساب جوجل:\n" + (error.message || error));
     }
   }
 
   async function signOutFromGoogle() {
-    if (!supabaseClient) return;
-    await supabaseClient.auth.signOut();
-    currentGoogleUser = null;
-    updateGoogleAuthUI(null);
+    try {
+      await signOut(firebaseAuth);
+      currentGoogleUser = null;
+      updateGoogleAuthUI(null);
+    } catch (error) {}
   }
 
   function updateGoogleAuthUI(user) {
@@ -758,9 +770,8 @@
     const commentNameInput = document.getElementById("commentNameInput");
 
     if (user) {
-      const meta = user.user_metadata || {};
-      const displayName = meta.full_name || meta.name || user.email || "حساب جوجل";
-      const avatarUrl = meta.avatar_url || meta.picture || "";
+      const displayName = user.displayName || user.email || "حساب جوجل";
+      const avatarUrl = user.photoURL || "";
 
       if (loginBtn) loginBtn.style.display = "none";
       if (userInfoBox) userInfoBox.style.display = "inline-flex";
@@ -789,16 +800,11 @@
     }
   }
 
-  async function initGoogleAuthSession() {
-    if (!supabaseClient) return;
-    try {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      updateGoogleAuthUI(session ? session.user : null);
-
-      supabaseClient.auth.onAuthStateChange((_event, newSession) => {
-        updateGoogleAuthUI(newSession ? newSession.user : null);
-      });
-    } catch (e) {}
+  function initGoogleAuthSession() {
+    updateGoogleAuthUI(firebaseAuth.currentUser);
+    onAuthStateChanged(firebaseAuth, (user) => {
+      updateGoogleAuthUI(user);
+    });
   }
 
   async function fetchVisitorIp() {
@@ -812,7 +818,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
-    await initGoogleAuthSession();
+    initGoogleAuthSession();
     await fetchVisitorIp();
     initSpeechRecognition();
 
@@ -2244,7 +2250,7 @@
     });
   }
 
-  /* ================= نظام التعليقات العامة لجميع الزوار (Supabase) ================= */
+  /* ================= نظام التعليقات العامة لجميع الزوار (Firestore) ================= */
   const COMMENTS_ADMIN_PIN = "7639";
   let isAdminModeActive = false;
 
@@ -2338,21 +2344,17 @@
 
   async function loadCommentsFromCloud() {
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/comments?select=*&order=created_at.asc`, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
+      const q = query(collection(firebaseDb, 'comments'), orderBy('created_at', 'asc'));
+      const snapshot = await getDocs(q);
+      const mapped = snapshot.docs.map(docSnap => {
+        const r = docSnap.data() || {};
+        return {
+          id: r.id || docSnap.id,
+          name: r.name || 'زائر',
+          text: r.text || '',
+          time: r.created_at || Date.now()
+        };
       });
-      if (!res.ok) return loadLocalCommentsBackup();
-      const rows = await res.json();
-      if (!Array.isArray(rows)) return [];
-      const mapped = rows.map(r => ({
-        id: r.id,
-        name: r.name || 'زائر',
-        text: r.text || '',
-        time: r.created_at || Date.now()
-      }));
       saveLocalCommentsBackup(mapped);
       return mapped;
     } catch (e) {
@@ -2362,24 +2364,16 @@
 
   async function saveCommentToCloud(commentObj) {
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/comments`, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        },
-        body: JSON.stringify({
-          id: commentObj.id,
-          name: commentObj.name,
-          text: commentObj.text,
-          created_at: commentObj.time
-        })
+      await setDoc(doc(firebaseDb, 'comments', String(commentObj.id)), {
+        id: commentObj.id,
+        name: commentObj.name,
+        text: commentObj.text,
+        created_at: commentObj.time
       });
-      if (res.ok) return { ok: true };
-      const errText = await res.text();
-      return { ok: false, error: errText || `رمز الخطأ: ${res.status}` };
+      const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentObj.id));
+      updatedLocal.push(commentObj);
+      saveLocalCommentsBackup(updatedLocal);
+      return { ok: true };
     } catch (e) {
       return { ok: false, error: e.message || 'مشكلة اتصال' };
     }
@@ -2390,13 +2384,7 @@
     if (!confirm('هل تريد حذف هذا التعليق نهائياً؟')) return;
 
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/comments?id=eq.${encodeURIComponent(commentId)}`, {
-        method: 'DELETE',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
+      await deleteDoc(doc(firebaseDb, 'comments', String(commentId)));
     } catch (e) {}
 
     const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentId));
@@ -2452,10 +2440,9 @@
     document.getElementById('pagesWrapper').style.display = 'none';
     document.getElementById('commentsPageView').style.display = 'block';
     if (currentGoogleUser) {
-      const meta = currentGoogleUser.user_metadata || {};
       const nameInput = document.getElementById('commentNameInput');
       if (nameInput && !nameInput.value.trim()) {
-        nameInput.value = meta.full_name || meta.name || currentGoogleUser.email || '';
+        nameInput.value = currentGoogleUser.displayName || currentGoogleUser.email || '';
       }
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2500,6 +2487,52 @@
       alert('⚠️ تعذر إرسال التعليق:\n' + (saved.error || 'حاول مرة أخرى'));
     }
   }
+
+  Object.assign(window, {
+    signInWithGoogle,
+    signOutFromGoogle,
+    onPdfButtonClicked,
+    onExcelButtonClicked,
+    addNewPage,
+    startSpeechRecognition,
+    stopSpeechRecognition,
+    openBulkImportModal,
+    closeBulkImportModal,
+    processBulkImport,
+    openSmartRecordModal,
+    closeSmartRecordModal,
+    processSmartRecordPaste,
+    openPdfModal,
+    closePdfModal,
+    processUploadedPdf,
+    onArchiveButtonClicked,
+    openArchiveModal,
+    closeArchiveModal,
+    loadArchiveItem,
+    deleteArchiveItem,
+    openCommentsPage,
+    closeCommentsPage,
+    toggleAdminMode,
+    submitComment,
+    deleteCommentByAdmin,
+    sortNamesAlphabetically,
+    cancelAlphabeticalSort,
+    checkPhoneNumbers,
+    renumberAllRows,
+    resetAllData,
+    filterTableRows,
+    adjustActiveColWidth,
+    autoFitAllColumns,
+    addRowToActiveTable,
+    addColumnToActiveTable,
+    deleteSelectedRow,
+    deleteSelectedColumn,
+    deleteActivePage,
+    changeFontFamily,
+    changeTextColor,
+    setActiveContext,
+    selectRow
+  });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
