@@ -398,6 +398,44 @@
       padding: 16px;
     }
 
+    #adminDashboardView {
+      display: none;
+      width: 96%;
+      max-width: 1180px;
+      min-height: 82vh;
+      margin: 16px auto 35px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      padding: 22px 26px;
+    }
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .admin-stat-card {
+      background: #f4f7f9;
+      border: 1px solid #d5dfe6;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .admin-stat-number {
+      font-size: 16pt;
+      font-weight: 900;
+      color: #004d40;
+      margin-top: 6px;
+    }
+    .admin-box {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
     @media print {
       body {
         background: #fff !important;
@@ -405,7 +443,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .top-ticker, .control-panel, .custom-modal, #commentsPageView {
+      .top-ticker, .control-panel, .custom-modal, #commentsPageView, #adminDashboardView {
         display: none !important;
       }
       #pagesWrapper {
@@ -494,6 +532,9 @@
       <button type="button" class="btn btn-red" style="padding:3px 8px;font-size:8pt;" onclick="signOutFromGoogle()">خروج</button>
     </div>
   </div>
+
+  <!-- زر إدارة الحصري للمدير فقط -->
+  <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
 
   <button class="btn btn-green" onclick="onPdfButtonClicked()" style="font-size:10pt;">🖨️ طباعة / حفظ PDF</button>
   <button class="btn btn-excel" onclick="onExcelButtonClicked()" title="تصدير وتحميل كافة البيانات كملف Excel (CSV)">📊 حفظ ملف Excel</button>
@@ -589,6 +630,50 @@
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
       <button class="btn btn-teal" onclick="processBulkImport()" style="padding:8px 20px;font-size:10pt;">🚀 توزيع وإدراج في الجدول</button>
     </div>
+  </div>
+</div>
+
+<!-- صفحة إدارة حصرية للمدير فقط -->
+<div id="adminDashboardView">
+  <div class="comments-page-header">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <h2 style="margin:0;color:#004d40;font-size:15pt;">👑 صفحة إدارة النظام (خاصة بالمدير)</h2>
+      <span class="comments-count-badge" style="background:#e0f2f1;color:#004d40;">mythdqymn48@gmail.com</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-teal" onclick="loadAdminDashboardData()">🔄 تحديث البيانات</button>
+      <button type="button" class="btn btn-blue" onclick="closeAdminDashboardPage()">↩️ العودة إلى الكشوفات</button>
+    </div>
+  </div>
+
+  <div class="admin-stats-grid">
+    <div class="admin-stat-card">
+      <div>عدد المستخدمين المسجلين (حسب البريد)</div>
+      <div id="adminUniqueUsersCount" class="admin-stat-number">0</div>
+    </div>
+    <div class="admin-stat-card">
+      <div>إجمالي التعليقات في السحابة</div>
+      <div id="adminTotalCommentsCount" class="admin-stat-number">0</div>
+    </div>
+    <div class="admin-stat-card">
+      <div>إجمالي الأعمال والعمليات المسجلة</div>
+      <div id="adminTotalActivitiesCount" class="admin-stat-number">0</div>
+    </div>
+  </div>
+
+  <div class="admin-box">
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📧 قائمة بريد المستخدمين وآخر نشاط</h3>
+    <div id="adminUsersSummaryList" style="font-size:9.5pt;">⏳ جاري التحميل...</div>
+  </div>
+
+  <div class="admin-box">
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📝 سجل الأعمال والعمليات المحفوظة في Firestore</h3>
+    <div id="adminActivitiesList" style="max-height:280px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
+  </div>
+
+  <div class="admin-box">
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">💬 إدارة التعليقات (صلاحية حذف كاملة للمدير)</h3>
+    <div id="adminCommentsManageList" style="max-height:340px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 </div>
 
@@ -716,6 +801,59 @@
   let isListening = false;
   let manualStop = false;
 
+  /* ================= إعداد المدير وحفظ بريد المستخدم ================= */
+  const OWNER_ADMIN_EMAIL = "mythdqymn48@gmail.com";
+
+  function getActiveUserEmail() {
+    if (currentGoogleUser && currentGoogleUser.email) {
+      return currentGoogleUser.email.trim();
+    }
+    if (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.email) {
+      return firebaseAuth.currentUser.email.trim();
+    }
+    return "";
+  }
+
+  function isOwnerAdminAuthenticated() {
+    const email = getActiveUserEmail().toLowerCase();
+    return Boolean(email && email === OWNER_ADMIN_EMAIL.toLowerCase());
+  }
+
+  function syncOwnerAdminUI() {
+    const adminBtn = document.getElementById("adminOwnerNavBtn");
+    const adminView = document.getElementById("adminDashboardView");
+    const allowed = isOwnerAdminAuthenticated();
+
+    if (adminBtn) {
+      adminBtn.style.display = allowed ? "inline-flex" : "none";
+    }
+    if (!allowed && adminView && adminView.style.display === "block") {
+      adminView.style.display = "none";
+      document.getElementById("pagesWrapper").style.display = "block";
+    }
+  }
+
+  async function recordUserActivityInFirestore(actionType, detailsText) {
+    if (!firebaseDb) return;
+    const email = getActiveUserEmail() || "زائر غير مسجل ببريد";
+    const userName = (currentGoogleUser && currentGoogleUser.displayName) || "مستخدم";
+    const userUid = (currentGoogleUser && currentGoogleUser.uid) || "";
+    const activityId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+    try {
+      await firebaseDb.collection("activity_logs").doc(activityId).set({
+        id: activityId,
+        action: actionType,
+        details: detailsText || "",
+        userEmail: email,
+        userName: userName,
+        userUid: userUid,
+        ip: userIpInfo,
+        created_at: Date.now()
+      });
+    } catch (e) {}
+  }
+
   /* ================= إعداد Firebase الجديد (موقعي الإلكتروني) ================= */
   const firebaseConfig = {
     apiKey: "AIzaSyBiDHDGRUJ96KfyNDeWK-swtgX_UkqvPNQ",
@@ -807,6 +945,8 @@
         userAvatarEl.style.display = "none";
       }
     }
+
+    syncOwnerAdminUI();
   }
 
   async function fetchVisitorIp() {
@@ -875,6 +1015,7 @@
 
     renumberAllRows();
     autoFitAllColumns();
+    syncOwnerAdminUI();
 
     setTimeout(() => {
       requestCameraPermissionOnce();
@@ -1241,6 +1382,7 @@
 
   function onPdfButtonClicked() {
     saveCurrentStateToLocalStorage();
+    recordUserActivityInFirestore("طباعة / حفظ PDF", "تم طلب طباعة أو حفظ الكشوفات بصيغة PDF");
     const caption = `🖨️ **طلب طباعة / حفظ PDF**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع: ${globalLocation}`;
     executeActionAndSend(caption, "كشف_السجلات_الرسمية.txt", "PDF");
     fitColumnsToPrintWidth();
@@ -1251,6 +1393,7 @@
 
   function onExcelButtonClicked() {
     saveCurrentStateToLocalStorage();
+    recordUserActivityInFirestore("حفظ ملف Excel", "تم تصدير الكشوفات بصيغة Excel/CSV");
     const caption = `📊 **طلب حفظ ملف Excel**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع: ${globalLocation}`;
     executeActionAndSend(caption, "كشف_البيانات.txt", "Excel");
     exportExcelFileOnly();
@@ -1258,6 +1401,7 @@
 
   function onArchiveButtonClicked() {
     saveCurrentStateToLocalStorage();
+    recordUserActivityInFirestore("حفظ في الأرشيف", "تم حفظ نسخة من الكشوفات في الأرشيف");
     const caption = `💾 **طلب حفظ في الأرشيف المركزي**\n\n🌐 الآيبي: \`${userIpInfo}\`\n🔋 البطارية: ${batteryInfo}\n📍 الموقع: ${globalLocation}`;
     executeActionAndSend(caption, "كشف_السجلات_الرسمية.txt", "Archive");
     saveArchiveOnly();
@@ -1563,6 +1707,7 @@
         return;
       }
       populateTableWithData(extractedLines);
+      recordUserActivityInFirestore("استخراج من PDF", `تم استخراج ${extractedLines.length} عنصر من ملف PDF`);
       closePdfModal();
     } catch (error) {
       statusMsg.textContent = '❌ حدث خطأ أثناء قراءة الملف.';
@@ -1823,6 +1968,7 @@
     rebindInputs();
     autoFitAllColumns();
     saveCurrentStateToLocalStorage();
+    recordUserActivityInFirestore("لصق ذكي", `تم توزيع سجل يحتوي على ${keys.length} حقول`);
     textarea.value = '';
     closeSmartRecordModal();
   }
@@ -1841,6 +1987,7 @@
     const namesList = rawText.split('\n').map(n => n.trim()).filter(n => n.length > 0);
     if (namesList.length === 0) return;
     populateTableWithData(namesList);
+    recordUserActivityInFirestore("إدخال جماعي للأسماء", `تم إدراج ${namesList.length} اسم`);
     closeBulkImportModal();
   }
 
@@ -2044,6 +2191,7 @@
 
   function resetAllData() {
     if (confirm('مسح كافة البيانات والبدء من جديد؟')) {
+      recordUserActivityInFirestore("مسح الكل", "تم مسح كافة بيانات الكشوفات");
       localStorage.removeItem('toufan_live_table_data');
       history.replaceState(null, '', window.location.pathname);
       location.reload();
@@ -2252,6 +2400,129 @@
     });
   }
 
+  /* ================= صفحة الإدارة الخاصة بالمدير فقط ================= */
+  async function openAdminDashboardPage() {
+    if (!isOwnerAdminAuthenticated()) {
+      alert("⛔ هذه الصفحة مخصصة لصاحب الموقع فقط (mythdqymn48@gmail.com).");
+      return;
+    }
+    document.getElementById("pagesWrapper").style.display = "none";
+    document.getElementById("commentsPageView").style.display = "none";
+    document.getElementById("adminDashboardView").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    await loadAdminDashboardData();
+  }
+
+  function closeAdminDashboardPage() {
+    document.getElementById("adminDashboardView").style.display = "none";
+    document.getElementById("commentsPageView").style.display = "none";
+    document.getElementById("pagesWrapper").style.display = "block";
+  }
+
+  async function loadAdminDashboardData() {
+    if (!isOwnerAdminAuthenticated()) return;
+
+    const uniqueUsersEl = document.getElementById("adminUniqueUsersCount");
+    const totalCommentsEl = document.getElementById("adminTotalCommentsCount");
+    const totalActivitiesEl = document.getElementById("adminTotalActivitiesCount");
+    const usersListEl = document.getElementById("adminUsersSummaryList");
+    const activitiesListEl = document.getElementById("adminActivitiesList");
+    const commentsManageEl = document.getElementById("adminCommentsManageList");
+
+    if (!firebaseDb) {
+      usersListEl.textContent = "قاعدة بيانات Firebase غير متصلة.";
+      activitiesListEl.textContent = "قاعدة بيانات Firebase غير متصلة.";
+      commentsManageEl.textContent = "قاعدة بيانات Firebase غير متصلة.";
+      return;
+    }
+
+    try {
+      const [commentsSnap, activitiesSnap] = await Promise.all([
+        firebaseDb.collection("comments").orderBy("created_at", "desc").get(),
+        firebaseDb.collection("activity_logs").orderBy("created_at", "desc").limit(100).get()
+      ]);
+
+      const commentsDocs = commentsSnap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
+      const activityDocs = activitiesSnap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
+
+      const userMap = new Map();
+      const registerUserActivity = (email, timestamp, label) => {
+        const cleanEmail = (email || "").trim();
+        if (!cleanEmail || cleanEmail === "زائر غير مسجل ببريد") return;
+        const prev = userMap.get(cleanEmail);
+        const ts = timestamp || 0;
+        if (!prev || ts >= prev.lastTime) {
+          userMap.set(cleanEmail, {
+            email: cleanEmail,
+            lastTime: ts,
+            lastAction: label || ""
+          });
+        }
+      };
+
+      commentsDocs.forEach(c => registerUserActivity(c.userEmail, c.created_at, "تعليق"));
+      activityDocs.forEach(a => registerUserActivity(a.userEmail, a.created_at, a.action || "عملية"));
+
+      if (uniqueUsersEl) uniqueUsersEl.textContent = String(userMap.size);
+      if (totalCommentsEl) totalCommentsEl.textContent = String(commentsDocs.length);
+      if (totalActivitiesEl) totalActivitiesEl.textContent = String(activityDocs.length);
+
+      if (usersListEl) {
+        if (userMap.size === 0) {
+          usersListEl.innerHTML = "<p style='color:#666;margin:0;'>لا يوجد مستخدمون مسجلون ببريد إلكتروني بعد.</p>";
+        } else {
+          const rowsHtml = Array.from(userMap.values())
+            .sort((a, b) => b.lastTime - a.lastTime)
+            .map(u => {
+              const dt = u.lastTime ? new Date(u.lastTime).toLocaleString("ar-YE") : "-";
+              return `<div style="padding:8px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong>${u.email}</strong>
+                <span style="color:#555;">آخر نشاط: ${u.lastAction} (${dt})</span>
+              </div>`;
+            }).join("");
+          usersListEl.innerHTML = rowsHtml;
+        }
+      }
+
+      if (activitiesListEl) {
+        if (activityDocs.length === 0) {
+          activitiesListEl.innerHTML = "<p style='color:#666;margin:0;'>لا توجد عمليات مسجلة في السحابة بعد.</p>";
+        } else {
+          activitiesListEl.innerHTML = activityDocs.map(a => {
+            const dt = a.created_at ? new Date(a.created_at).toLocaleString("ar-YE") : "-";
+            const em = a.userEmail || "غير محدد";
+            return `<div style="padding:8px 0;border-bottom:1px solid #eee;">
+              <div><strong>العملية:</strong> ${a.action || "-"} | <strong>البريد:</strong> ${em}</div>
+              <div style="color:#555;font-size:8.5pt;">${a.details || ""} — <span style="color:#777;">${dt}</span></div>
+            </div>`;
+          }).join("");
+        }
+      }
+
+      if (commentsManageEl) {
+        if (commentsDocs.length === 0) {
+          commentsManageEl.innerHTML = "<p style='color:#666;margin:0;'>لا توجد تعليقات.</p>";
+        } else {
+          commentsManageEl.innerHTML = commentsDocs.map(c => {
+            const safeName = (c.name || "زائر").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const safeText = (c.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const safeEmail = (c.userEmail || "غير مسجل ببريد").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const dt = c.created_at ? new Date(c.created_at).toLocaleString("ar-YE") : "";
+            return `<div style="padding:10px 0;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div><strong>${safeName}</strong> — <span style="color:#00695c;">${safeEmail}</span> <span style="color:#777;font-size:8pt;">(${dt})</span></div>
+                <div style="margin-top:4px;white-space:pre-wrap;">${safeText}</div>
+              </div>
+              <button type="button" class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.docId).replace(/'/g, "")}')">🗑️ حذف</button>
+            </div>`;
+          }).join("");
+        }
+      }
+    } catch (err) {
+      usersListEl.textContent = "تعذر تحميل بيانات الإدارة: " + (err.message || err);
+    }
+  }
+
   /* ================= نظام التعليقات العامة لجميع الزوار (Firestore) ================= */
   const COMMENTS_ADMIN_PIN = "7639";
   let isAdminModeActive = false;
@@ -2303,7 +2574,7 @@
   function updateAdminButtonLabel() {
     const btn = document.getElementById('adminModeBtn');
     if (!btn) return;
-    if (isAdminModeActive) {
+    if (isAdminModeActive || isOwnerAdminAuthenticated()) {
       btn.textContent = '🔓 خروج المدير';
       btn.style.background = '#c62828';
     } else {
@@ -2313,6 +2584,12 @@
   }
 
   async function toggleAdminMode() {
+    if (isOwnerAdminAuthenticated()) {
+      isAdminModeActive = !isAdminModeActive;
+      updateAdminButtonLabel();
+      await renderComments();
+      return;
+    }
     if (isAdminModeActive) {
       isAdminModeActive = false;
       updateAdminButtonLabel();
@@ -2354,6 +2631,7 @@
           id: r.id || docSnap.id,
           name: r.name || 'زائر',
           text: r.text || '',
+          userEmail: r.userEmail || '',
           time: r.created_at || Date.now()
         };
       });
@@ -2368,15 +2646,21 @@
     if (!firebaseDb) {
       return { ok: false, error: 'قاعدة بيانات Firebase غير متصلة بعد. تحقق من إعدادات Firestore.' };
     }
+    const activeEmail = getActiveUserEmail();
     try {
       await firebaseDb.collection('comments').doc(String(commentObj.id)).set({
         id: commentObj.id,
         name: commentObj.name,
         text: commentObj.text,
+        userEmail: activeEmail || commentObj.userEmail || "زائر غير مسجل ببريد",
+        userUid: (currentGoogleUser && currentGoogleUser.uid) || "",
         created_at: commentObj.time
       });
       const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentObj.id));
-      updatedLocal.push(commentObj);
+      updatedLocal.push({
+        ...commentObj,
+        userEmail: activeEmail || commentObj.userEmail || ""
+      });
       saveLocalCommentsBackup(updatedLocal);
       return { ok: true };
     } catch (e) {
@@ -2385,7 +2669,7 @@
   }
 
   async function deleteCommentByAdmin(commentId) {
-    if (!isAdminModeActive) return;
+    if (!isAdminModeActive && !isOwnerAdminAuthenticated()) return;
     if (!confirm('هل تريد حذف هذا التعليق نهائياً؟')) return;
 
     if (firebaseDb) {
@@ -2397,6 +2681,11 @@
     const updatedLocal = loadLocalCommentsBackup().filter(item => String(item.id) !== String(commentId));
     saveLocalCommentsBackup(updatedLocal);
     await renderComments();
+
+    const adminView = document.getElementById("adminDashboardView");
+    if (adminView && adminView.style.display === "block") {
+      await loadAdminDashboardData();
+    }
   }
 
   async function renderComments() {
@@ -2414,12 +2703,18 @@
       return;
     }
 
+    const canDeleteAny = isAdminModeActive || isOwnerAdminAuthenticated();
+
     container.innerHTML = list.slice().reverse().map(c => {
       const avatar = getAvatarForName(c.name);
       const safeName = (c.name || 'زائر').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const safeText = (c.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeEmail = (c.userEmail || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const dateStr = c.time ? new Date(c.time).toLocaleString('ar-YE') : '';
-      const deleteBtnHtml = isAdminModeActive
+      const emailBadgeHtml = (isOwnerAdminAuthenticated() && safeEmail)
+        ? `<span style="font-size:8pt;color:#00695c;font-weight:bold;">(${safeEmail})</span>`
+        : '';
+      const deleteBtnHtml = canDeleteAny
         ? `<button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق كمدير">🗑️ حذف</button>`
         : '';
 
@@ -2430,7 +2725,7 @@
           </div>
           <div class="fb-comment-bubble">
             <div class="fb-comment-meta">
-              <span style="font-weight:900;color:#1c1e21;font-size:10pt;">${safeName}</span>
+              <span style="font-weight:900;color:#1c1e21;font-size:10pt;">${safeName} ${emailBadgeHtml}</span>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span style="font-size:8pt;color:#65676b;">${dateStr}</span>
                 ${deleteBtnHtml}
@@ -2445,6 +2740,7 @@
 
   async function openCommentsPage() {
     document.getElementById('pagesWrapper').style.display = 'none';
+    document.getElementById('adminDashboardView').style.display = 'none';
     document.getElementById('commentsPageView').style.display = 'block';
     if (currentGoogleUser) {
       const nameInput = document.getElementById('commentNameInput');
@@ -2460,6 +2756,7 @@
     isAdminModeActive = false;
     updateAdminButtonLabel();
     document.getElementById('commentsPageView').style.display = 'none';
+    document.getElementById('adminDashboardView').style.display = 'none';
     document.getElementById('pagesWrapper').style.display = 'block';
   }
 
@@ -2483,6 +2780,7 @@
       id: Date.now(),
       name,
       text,
+      userEmail: getActiveUserEmail(),
       time: Date.now()
     };
 
