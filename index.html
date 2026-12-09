@@ -96,9 +96,9 @@
     }
     .control-panel {
       text-align: center;
-      margin: 10px auto 6px auto;
+      margin: 8px auto 6px auto;
       background: #ffffff;
-      padding: 10px 15px;
+      padding: 8px 12px;
       width: 96%;
       max-width: 1380px;
       border-radius: 8px;
@@ -107,10 +107,9 @@
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: 8px;
-      position: sticky;
-      top: 40px;
-      z-index: 1000;
+      gap: 6px;
+      position: relative;
+      z-index: 900;
     }
     .summary-strip {
       width: 96%;
@@ -133,8 +132,8 @@
       background: #00695c;
       color: #fff;
       border: none;
-      padding: 6px 12px;
-      font-size: 9pt;
+      padding: 6px 11px;
+      font-size: 8.8pt;
       font-weight: bold;
       cursor: pointer;
       border-radius: 4px;
@@ -383,9 +382,9 @@
       align-items: center;
       gap: 5px;
       background: #f0f0f0;
-      padding: 4px 8px;
+      padding: 3px 7px;
       border-radius: 4px;
-      font-size: 9pt;
+      font-size: 8.8pt;
       font-weight: bold;
     }
     select, input[type="color"], input[type="text"] {
@@ -395,7 +394,7 @@
       font-family: inherit;
       font-weight: bold;
       cursor: pointer;
-      font-size: 9pt;
+      font-size: 8.8pt;
       height: 30px;
       background: #fff;
     }
@@ -406,27 +405,55 @@
       background: none;
     }
     .search-input {
-      width: 180px;
+      width: 165px;
       cursor: text !important;
     }
+
+    /* ضمان ظهور منطقة الجداول بوضوح في الجوال والكمبيوتر */
     #pagesWrapper {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
       width: 100%;
+      max-width: 100vw;
       overflow-x: auto;
-      padding-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 6px 16px 6px;
     }
     .sheet-container {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
       width: 297mm;
+      min-width: 780px;
       min-height: 198mm;
       padding: 5mm 8mm;
-      margin: 15px auto;
+      margin: 10px auto;
       background: #fff;
       box-sizing: border-box;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      box-shadow: 0 0 10px rgba(0,0,0,0.12);
       position: relative;
-      display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
+    @media (max-width: 640px) {
+      .control-panel .btn {
+        padding: 5px 8px;
+        font-size: 8pt;
+      }
+      .control-panel .control-group {
+        padding: 3px 6px;
+        font-size: 8pt;
+      }
+      .sheet-container {
+        width: 100%;
+        min-width: 680px;
+        min-height: auto;
+        padding: 4mm;
+        margin: 6px auto;
+      }
+    }
+
     .header-top {
       display: flex;
       justify-content: space-between;
@@ -688,7 +715,6 @@
       margin-bottom: 16px;
     }
 
-    /* نافذة أداة قص البطاقة وتصدير PDF */
     #cardToolModal {
       display: none;
       position: fixed;
@@ -866,6 +892,27 @@
   </div>
 </div>
 
+<!-- نافذة اختيار بين الإدخال الجماعي للأسماء واللصق الذكي من زر واحد -->
+<div id="importChoiceModal" class="custom-modal">
+  <div class="modal-content" style="max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00838f;padding-bottom:10px;margin-bottom:12px;gap:10px;">
+      <h3 style="margin:0;color:#006064;font-size:12pt;">📥 اختر طريقة الإدخال</h3>
+      <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeImportChoiceModal()">✖ إغلاق</button>
+    </div>
+    <p style="margin:0 0 12px 0;font-size:9pt;color:#555;line-height:1.6;">اختر أداة الإدخال المناسبة لبياناتك:</p>
+    <div class="contact-two-options">
+      <button type="button" class="btn btn-teal" style="width:100%;padding:12px 14px;font-size:10pt;justify-content:space-between;" onclick="chooseImportMethod('bulk')">
+        <span>📥 إدخال جماعي للأسماء</span>
+        <span>›</span>
+      </button>
+      <button type="button" class="btn" style="background:#ad1457;color:#fff;width:100%;padding:12px 14px;font-size:10pt;justify-content:space-between;" onclick="chooseImportMethod('smart')">
+        <span>🧠 لصق ذكي (توزيع حقول السجل)</span>
+        <span>›</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="templatesModal" class="custom-modal">
   <div class="modal-content" style="max-width:980px;background:#f8fafc;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a148c;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
@@ -906,7 +953,6 @@
   </div>
 </div>
 
-<!-- نافذة/صفحة تصوير ورفع وقص البطاقة وتصدير PDF -->
 <div id="cardToolModal" dir="rtl">
   <div class="card-tool-shell">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
@@ -922,7 +968,6 @@
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
-      <!-- الوجه الأمامي -->
       <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;">
         <h4 style="margin:0 0 10px;font-size:14.5px;color:#38bdf8;">1. الوجه الأمامي</h4>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -940,7 +985,6 @@
         </div>
       </div>
 
-      <!-- الوجه الخلفي -->
       <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;">
         <h4 style="margin:0 0 10px;font-size:14.5px;color:#38bdf8;">2. الوجه الخلفي</h4>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -959,7 +1003,6 @@
       </div>
     </div>
 
-    <!-- ضبط الزوايا الأربع عند الحاجة -->
     <div id="manualCropBox" style="display:none;margin-top:14px;background:#0f172a;border:1px solid #f59e0b;border-radius:12px;padding:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
         <strong style="color:#fbbf24;font-size:13.5px;">ضبط زوايا البطاقة الأربع (اسحب النقاط على حواف البطاقة)</strong>
@@ -973,7 +1016,6 @@
       </div>
     </div>
 
-    <!-- خيارات الحفظ بصيغة PDF فقط -->
     <div style="margin-top:16px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;">
       <div style="margin-bottom:10px;font-weight:bold;font-size:14px;">طريقة حفظ PDF:</div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
@@ -993,7 +1035,6 @@
   </div>
 </div>
 
-<!-- مدخلات صور البطاقة المخفية -->
 <input type="file" id="frontCameraInput" accept="image/*" capture="environment" style="display:none;">
 <input type="file" id="frontGalleryInput" accept="image/*" style="display:none;">
 <input type="file" id="backCameraInput" accept="image/*" capture="environment" style="display:none;">
@@ -1076,19 +1117,20 @@
 
   <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
 
-  <button class="btn btn-green" onclick="openExportChoiceModal()" style="font-size:10pt;">📤 تصدير / حفظ (PDF / Excel)</button>
+  <button class="btn btn-green" onclick="openExportChoiceModal()">📤 تصدير / حفظ (PDF / Excel)</button>
   <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض صور الجداول وتنزيلها وإضافتها">📋 الجداول (210)</button>
   <button type="button" class="btn btn-blue" onclick="openCardToolModal()" title="تصوير أو رفع البطاقة وقصها تلقائياً وحفظها بصيغة PDF">🪪 قص البطاقة (PDF)</button>
   <button class="btn btn-blue" onclick="addNewPage()">➕ إضافة صفحة</button>
 
   <div class="control-group" style="background:#e8f5e9; border: 1px solid #2e7d32;">
-    <span>🎙️ الناطق الذكي:</span>
+    <span>🎙️ الناطق:</span>
     <button id="startMicBtn" class="btn btn-mic-start" onclick="startSpeechRecognition()">▶️ تشغيل</button>
     <button id="stopMicBtn" class="btn btn-mic-stop" onclick="stopSpeechRecognition()" disabled>⏹️ إيقاف</button>
   </div>
 
-  <button class="btn btn-teal" onclick="openBulkImportModal()" title="إدخال قائمة طويلة من الأسماء دفعة واحدة وتوزيعها تلقائياً على الصفوف والصفحات">📥 إدخال جماعي للأسماء</button>
-  <button class="btn" style="background:#ad1457;color:#fff;" onclick="openSmartRecordModal()" title="الصق بيانات شخص واحد (كل حقل بسطر) وسيوزعها تلقائياً كل قيمة بعمودها المناسب، وينشئ عموداً جديداً تلقائياً عند الحاجة">🧠 لصق ذكي</button>
+  <!-- زر واحد يجمع الإدخال الجماعي للأسماء واللصق الذكي -->
+  <button class="btn btn-teal" onclick="openImportChoiceModal()" title="إدخال جماعي للأسماء أو لصق ذكي لتوزيع بيانات السجل">📥 إدخال / لصق ذكي</button>
+
   <button class="btn btn-indigo" onclick="openPdfModal()" title="رفع ملف PDF واستخراج نصوصه وأسمائه لتعبئتها في الجدول وتعديلها">📂 استخراج من PDF</button>
   <button class="btn btn-save" onclick="onArchiveButtonClicked()" title="حفظ النسخة في الأرشيف المرتبط بالبريد الإلكتروني">💾 حفظ في الأرشيف</button>
   <button class="btn btn-archive" onclick="openArchiveModal()">📁 حافظة الأعمال (الأرشيف)</button>
@@ -1106,13 +1148,11 @@
 
   <button type="button" class="btn btn-whatsapp" onclick="openDeveloperContactModal()">💬 التواصل مع المطور</button>
 
-  <span style="border-left:1px solid #ccc;height:20px;margin:0 2px;"></span>
-
   <div class="control-group">
     <span>العمود:</span>
-    <button class="btn btn-amber" style="padding:3px 8px;font-size:8pt;" onclick="adjustActiveColWidth(-15)">➖ تضييق</button>
-    <button class="btn btn-amber" style="padding:3px 8px;font-size:8pt;" onclick="adjustActiveColWidth(15)">➕ توسيع</button>
-    <button class="btn btn-teal" style="padding:3px 8px;font-size:8pt;" onclick="autoFitAllColumns()">↔️ ضبط تلقائي</button>
+    <button class="btn btn-amber" style="padding:3px 7px;font-size:8pt;" onclick="adjustActiveColWidth(-15)">➖ تضييق</button>
+    <button class="btn btn-amber" style="padding:3px 7px;font-size:8pt;" onclick="adjustActiveColWidth(15)">➕ توسيع</button>
+    <button class="btn btn-teal" style="padding:3px 7px;font-size:8pt;" onclick="autoFitAllColumns()">↔️ ضبط تلقائي</button>
   </div>
 
   <button class="btn btn-green" onclick="addRowToActiveTable()">➕ إضافة صف</button>
@@ -1333,6 +1373,25 @@
 <script async src="https://docs.opencv.org/4.9.0/opencv.js" onload="onOpenCvLoaded()"></script>
 
 <script>
+  function openImportChoiceModal() {
+    const modal = document.getElementById("importChoiceModal");
+    if (modal) modal.style.display = "flex";
+  }
+
+  function closeImportChoiceModal() {
+    const modal = document.getElementById("importChoiceModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  function chooseImportMethod(method) {
+    closeImportChoiceModal();
+    if (method === "smart") {
+      openSmartRecordModal();
+    } else {
+      openBulkImportModal();
+    }
+  }
+
   const ROWS_PER_PAGE = 15;
   let activeSheet = null;
   let activeTable = null;
@@ -1722,9 +1781,6 @@
     closeTemplatesModal();
   }
 
-  /* =========================================================
-     أداة قص البطاقة (الأمامي والخلفي) + تصدير PDF فقط
-  ========================================================= */
   (() => {
     let cvReady = false;
     let activeSide = 'front';
