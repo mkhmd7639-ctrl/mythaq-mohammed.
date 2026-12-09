@@ -42,7 +42,7 @@
       inset: 0;
       background: linear-gradient(135deg, #00332c, #00695c);
       z-index: 10000;
-      display: none;
+      display: flex;
       justify-content: center;
       align-items: center;
       padding: 16px;
@@ -274,35 +274,6 @@
       font-weight: 900;
       color: #1b5e20;
       word-break: break-all;
-    }
-    .profile-other-accounts-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 9px;
-      margin-bottom: 10px;
-    }
-    .profile-other-email-btn {
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid #cfd8dc;
-      border-radius: 7px;
-      padding: 8px 10px;
-      margin-top: 6px;
-      font-family: inherit;
-      font-size: 8.5pt;
-      font-weight: 800;
-      color: #1565c0;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      text-align: right;
-      word-break: break-all;
-    }
-    .profile-other-email-btn:hover {
-      background: #e3f2fd;
     }
     .profile-menu-item {
       width: 100%;
@@ -815,7 +786,7 @@
 <div id="authGateOverlay">
   <div class="auth-gate-card">
     <h2 style="margin:0 0 8px 0;color:#004d40;font-size:15pt;">نظام إدارة السجلات والأرشيف الرسمي</h2>
-    <p style="margin:0 0 14px 0;color:#555;font-size:9.5pt;line-height:1.6;">يرجى تسجيل الدخول عبر حساب جوجل أو حساب غيت هب للوصول إلى النظام وحفظ واسترجاع بياناتك من أي جهاز.</p>
+    <p style="margin:0 0 14px 0;color:#555;font-size:9.5pt;line-height:1.6;">يرجى تسجيل الدخول بحسابك للوصول إلى النظام وحفظ واسترجاع بياناتك.</p>
     <div class="auth-buttons-stack">
       <button type="button" class="btn btn-google" style="width:100%;padding:10px 14px;font-size:10pt;" onclick="signInWithProvider('google', false)">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -842,7 +813,7 @@
 
 <div id="profileDropdownMenu" class="profile-dropdown-menu" onclick="event.stopPropagation()">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <strong style="font-size:10pt;color:#004d40;">الملف الشخصي والحسابات</strong>
+    <strong style="font-size:10pt;color:#004d40;">الملف الشخصي والحساب</strong>
     <button type="button" class="btn btn-red" style="padding:3px 9px;font-size:8pt;" onclick="closeProfileMenu()">✖ إغلاق</button>
   </div>
 
@@ -853,11 +824,6 @@
       <span id="profileMenuEmail"></span>
       <span title="الحساب المسجل حالياً">🟢 نشط</span>
     </div>
-  </div>
-
-  <div id="profileOtherAccountsBox" class="profile-other-accounts-box" style="display:none;">
-    <div style="font-size:8.5pt;font-weight:900;color:#37474f;">الحسابات الأخرى المعروفة:</div>
-    <div id="profileOtherAccountsList"></div>
   </div>
 
   <button type="button" class="profile-menu-item" onclick="switchAccount('google')">
@@ -914,7 +880,6 @@
   </div>
 </div>
 
-<!-- نافذة فحص أي ورقة وإدخال بياناتها إلى الجدول (للمدير فقط) -->
 <div id="ownerManualToPdfModal" class="custom-modal">
   <div class="modal-content" style="max-width:580px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #311b92;padding-bottom:10px;margin-bottom:12px;gap:10px;">
@@ -922,14 +887,14 @@
       <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeOwnerManualToPdfModal()">✖ إغلاق</button>
     </div>
     <p style="margin:0 0 10px 0;font-size:8.8pt;color:#555;line-height:1.6;">
-      اختر صورة أي ورقة أو ملف PDF لفحصه تلقائياً، أو اكتب/الصق بيانات السطور في المربع ثم اضغط <b>«إدخال في الجدول»</b>.
+      اختر صورة الورقة أو ملف PDF ليحاول النظام استخراج الأسماء والبيانات وإدخالها في الجدول، أو اكتب/الصق الأسماء في المربع واضغط <b>إدخال في الجدول</b>.
     </p>
     <div style="margin-bottom:10px;border:1.5px dashed #7e57c2;padding:12px;border-radius:8px;background:#f8f5ff;">
       <label style="display:block;font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:6px;">اختر صورة الورقة أو ملف PDF:</label>
       <input type="file" id="ownerManualPdfFileInput" accept=".pdf,application/pdf,image/*" onchange="autoScanAndInsertSheetFile(this)" style="width:100%;font-size:9pt;">
     </div>
     <div id="ownerManualPdfStatus" style="font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:8px;min-height:20px;"></div>
-    <textarea id="ownerSheetDataTextarea" rows="6" style="width:100%;padding:8px;border:1px solid #b39ddb;border-radius:6px;font-family:inherit;font-size:8.8pt;direction:rtl;" placeholder="مثال:&#10;الاسم: فلان الفلاني&#10;رقم الجوال: 777123456&#10;أو اكتب كل سجل في سطر..."></textarea>
+    <textarea id="ownerSheetDataTextarea" rows="6" style="width:100%;padding:8px;border:1px solid #b39ddb;border-radius:6px;font-family:inherit;font-size:8.8pt;direction:rtl;" placeholder="اكتب أو الصق الأسماء والبيانات هنا (كل اسم أو سطر في سطر)..."></textarea>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap;">
       <button type="button" class="btn btn-amber" style="padding:8px 12px;font-size:9pt;" onclick="clearOwnerSheetBox()">🧹 مسح</button>
       <button type="button" class="btn" style="background:#311b92;color:#fff;padding:8px 18px;font-size:9.5pt;" onclick="mergeManualDataWithPdfAndExport(true)">📥 إدخال في الجدول</button>
@@ -1140,7 +1105,7 @@
   </div>
 
   <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
-  <button id="ownerManualToPdfBtn" type="button" class="btn" style="background:#311b92;color:#fff;display:none;" onclick="openOwnerManualToPdfModal()" title="للمدير فقط: فحص أي ورقة وإدخال بياناتها إلى الجدول">📥 إدخال يدوي لـ PDF</button>
+  <button id="ownerManualToPdfBtn" type="button" class="btn" style="background:#311b92;color:#fff;display:none;" onclick="openOwnerManualToPdfModal()" title="للمدير فقط: فحص أي ورقة وإدخال بياناتها للجدول">📥 إدخال يدوي للجدول</button>
 
   <button class="btn btn-green" onclick="openExportChoiceModal()">📤 تصدير / حفظ (PDF / Excel)</button>
   <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض صور الجداول وتنزيلها وإضافتها">📋 الجداول (210)</button>
@@ -1274,17 +1239,17 @@
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📧 المستخدمون الحاليون والنشطون (ينقص العدد عند تسجيل الخروج)</h3>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📧 المستخدمون الحاليون والنشطون</h3>
     <div id="adminUsersSummaryList" style="font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📊 كشوفات وملفات المستخدمين المحفوظة في السحابة (إدارة وفتح وحذف)</h3>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📊 كشوفات وملفات المستخدمين المحفوظة في السحابة</h3>
     <div id="adminWorkspacesManageList" style="max-height:320px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 
   <div class="admin-box">
-    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📝 سجل كافة العمليات وتسجيلات الدخول والخروج في الموقع</h3>
+    <h3 style="margin:0 0 10px 0;font-size:11.5pt;color:#1c1e21;">📝 سجل العمليات وتسجيلات الدخول والخروج</h3>
     <div id="adminActivitiesList" style="max-height:320px;overflow-y:auto;font-size:9.5pt;">⏳ جاري التحميل...</div>
   </div>
 
@@ -1461,9 +1426,9 @@
     if (statusEl) statusEl.textContent = "";
   }
 
-  function preprocessSheetImageForOcr(img) {
-    const maxW = 1600;
-    const scale = Math.min(1.6, Math.max(1, maxW / (img.naturalWidth || 1200)));
+  function preprocessHandwrittenImageForOcr(img, mode = "contrast") {
+    const maxW = 1800;
+    const scale = Math.min(1.8, Math.max(1.1, maxW / (img.naturalWidth || 1200)));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round((img.naturalWidth || 1000) * scale);
     canvas.height = Math.round((img.naturalHeight || 700) * scale);
@@ -1474,8 +1439,13 @@
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
       const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      const boosted = gray > 145 ? 255 : Math.max(0, (gray - 60) * 1.4);
-      d[i] = d[i + 1] = d[i + 2] = boosted;
+      let val = gray;
+      if (mode === "contrast") {
+        val = gray > 155 ? 255 : Math.max(0, (gray - 50) * 1.55);
+      } else {
+        val = gray > 130 ? 255 : 0;
+      }
+      d[i] = d[i + 1] = d[i + 2] = val;
     }
     ctx.putImageData(imgData, 0, 0);
     return canvas.toDataURL("image/png");
@@ -1495,7 +1465,7 @@
     });
   }
 
-  function recognizeWithTimeout(preparedDataUrl, statusEl, timeoutMs = 25000) {
+  function recognizeWithTimeout(preparedDataUrl, statusEl, timeoutMs = 30000) {
     return new Promise((resolve, reject) => {
       if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") {
         reject(new Error("مكتبة الفحص غير متوفرة."));
@@ -1512,7 +1482,7 @@
       window.Tesseract.recognize(preparedDataUrl, "ara+eng", {
         logger: (m) => {
           if (!settled && statusEl && m && m.status === "recognizing text" && typeof m.progress === "number") {
-            statusEl.textContent = `⏳ جاري فحص الورقة: ${Math.round(m.progress * 100)}%`;
+            statusEl.textContent = `⏳ جاري استخراج الأسماء من الورقة: ${Math.round(m.progress * 100)}%`;
           }
         }
       }).then((res) => {
@@ -1533,8 +1503,76 @@
 
   async function scanImageFileWithOcr(file, statusEl) {
     const img = await loadImageElementFromFile(file);
-    const preparedDataUrl = preprocessSheetImageForOcr(img);
-    return await recognizeWithTimeout(preparedDataUrl, statusEl, 25000);
+    let txt = "";
+    try {
+      const url1 = preprocessHandwrittenImageForOcr(img, "contrast");
+      txt = await recognizeWithTimeout(url1, statusEl, 25000);
+    } catch (e) {}
+
+    const arabicCharsCount = (txt.match(/[\u0600-\u06FF]/g) || []).length;
+    if (arabicCharsCount < 4) {
+      try {
+        if (statusEl) statusEl.textContent = "⏳ محاولة ثانية لتحسين قراءة الخط اليدوي...";
+        const url2 = preprocessHandwrittenImageForOcr(img, "threshold");
+        const txt2 = await recognizeWithTimeout(url2, statusEl, 25000);
+        if ((txt2.match(/[\u0600-\u06FF]/g) || []).length > arabicCharsCount) {
+          txt = txt2;
+        }
+      } catch (e) {}
+    }
+    return (txt || "").trim();
+  }
+
+  function extractNamesAndRecordsFromHandwrittenText(rawText) {
+    const cleaned = convertArabicDigitsToWestern(rawText || "")
+      .replace(/[|│┃•·●▪▸►■□◆◇★☆]+/g, "\n")
+      .replace(/[(){}\[\]<>«»"“”'،؛؟!@#$%^&*+=~`\\]+/g, " ");
+
+    const rawLines = cleaned
+      .split(/\r?\n/)
+      .map(l => l.replace(/\s+/g, " ").trim())
+      .filter(l => l.length >= 2);
+
+    const records = [];
+
+    rawLines.forEach(line => {
+      const colonParts = line.split(/[:：]/);
+      if (colonParts.length >= 2 && colonParts[0].trim().length <= 25) {
+        const keyLabel = colonParts[0].trim();
+        const val = colonParts.slice(1).join(":").trim();
+        if (val) {
+          records.push({ [`custom_${keyLabel}`]: { customLabel: keyLabel, value: val } });
+          return;
+        }
+      }
+
+      const phoneMatch = line.match(/(?:\+?967|0)?(7[01378]\d{7})/);
+      const phoneVal = phoneMatch ? phoneMatch[0] : "";
+      const idMatch = line.match(/\b\d{7,14}\b/);
+      const idVal = idMatch && idMatch[0] !== phoneVal ? idMatch[0] : "";
+
+      let namePart = line
+        .replace(phoneVal ? new RegExp(phoneVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g") : /(?!)/, " ")
+        .replace(idVal ? new RegExp(`\\b${idVal}\\b`, "g") : /(?!)/, " ")
+        .replace(/^\d+[\s\.\-)]*/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const arabicWords = namePart.match(/[\u0600-\u06FF]{2,}/g) || [];
+      if (arabicWords.length >= 2) {
+        const rec = { name: arabicWords.join(" ") };
+        if (idVal) rec.id_number = idVal;
+        if (phoneVal) rec.phone = phoneVal;
+        records.push(rec);
+      } else if (namePart.length >= 2) {
+        const rec = { name: namePart };
+        if (idVal) rec.id_number = idVal;
+        if (phoneVal) rec.phone = phoneVal;
+        records.push(rec);
+      }
+    });
+
+    return records;
   }
 
   async function autoScanAndInsertSheetFile(inputEl) {
@@ -1547,7 +1585,7 @@
 
     const textBox = document.getElementById("ownerSheetDataTextarea");
     const statusEl = document.getElementById("ownerManualPdfStatus");
-    if (statusEl) statusEl.textContent = `⏳ جاري فحص الملف: ${file.name}...`;
+    if (statusEl) statusEl.textContent = `⏳ جاري فحص الورقة واستخراج الأسماء: ${file.name}...`;
 
     try {
       let extractedText = "";
@@ -1567,7 +1605,7 @@
 
         if (!extractedText && pdfDoc.numPages > 0) {
           const page = await pdfDoc.getPage(1);
-          const vp = page.getViewport({ scale: 1.5 });
+          const vp = page.getViewport({ scale: 1.6 });
           const c = document.createElement("canvas");
           c.width = vp.width;
           c.height = vp.height;
@@ -1579,68 +1617,27 @@
         extractedText = await scanImageFileWithOcr(file, statusEl);
       }
 
-      if (extractedText && extractedText.length >= 2) {
-        if (textBox) textBox.value = extractedText;
-        if (statusEl) statusEl.textContent = "✅ تم فحص الورقة وجاري إدخال البيانات في الجدول...";
+      if (textBox && extractedText) {
+        textBox.value = extractedText;
+      }
+
+      const parsedRecords = extractNamesAndRecordsFromHandwrittenText(extractedText);
+      if (parsedRecords.length > 0) {
+        if (statusEl) statusEl.textContent = `✅ تم استخراج (${parsedRecords.length}) سجل/اسم وجاري إدخالها في الجدول...`;
         await mergeManualDataWithPdfAndExport(false);
         return;
       }
 
       if (statusEl) {
-        statusEl.textContent = `ℹ️ تم اختيار (${file.name}). اكتب أو الصق بيانات الورقة في المربع ثم اضغط (إدخال في الجدول).`;
+        statusEl.textContent = `⚠️ تعذر قراءة الخط اليدوي في (${file.name}) بدقة؛ اكتب أو الصق الأسماء في المربع ثم اضغط (إدخال في الجدول).`;
       }
       if (textBox) textBox.focus();
     } catch (err) {
       if (statusEl) {
-        statusEl.textContent = `ℹ️ تم اختيار (${file.name}). اكتب أو الصق بيانات الورقة في المربع ثم اضغط (إدخال في الجدول).`;
+        statusEl.textContent = `⚠️ تعذر التعرف التلقائي على الخط اليدوي في (${file.name}). اكتب أو الصق الأسماء في المربع ثم اضغط (إدخال في الجدول).`;
       }
       if (textBox) textBox.focus();
     }
-  }
-
-  function parseScannedLinesIntoRows(rawText) {
-    const lines = rawText
-      .split(/\r?\n/)
-      .map(l => l.replace(/[|│┃]+/g, " ").replace(/\s+/g, " ").trim())
-      .filter(l => l.length > 0);
-
-    const records = [];
-    lines.forEach(line => {
-      const colonParts = line.split(/[:：]/);
-      if (colonParts.length >= 2 && colonParts[0].trim().length <= 25) {
-        const keyLabel = colonParts[0].trim();
-        const val = colonParts.slice(1).join(":").trim();
-        if (val) {
-          records.push({ [`custom_${keyLabel}`]: { customLabel: keyLabel, value: val } });
-          return;
-        }
-      }
-
-      const phoneMatch = line.match(/(?:\+?967|0)?(7[01378]\d{7})/);
-      const phoneVal = phoneMatch ? phoneMatch[0] : "";
-      const idMatch = line.match(/\b\d{8,14}\b/);
-      const idVal = idMatch && idMatch[0] !== phoneVal ? idMatch[0] : "";
-      const dateMatch = line.match(/\b(?:19|20)\d{2}[\/\-]\d{1,2}[\/\-]\d{1,2}\b/);
-      const dateVal = dateMatch ? dateMatch[0] : "";
-
-      let cleanedLine = line;
-      if (phoneVal) cleanedLine = cleanedLine.replace(phoneVal, "").trim();
-      if (idVal) cleanedLine = cleanedLine.replace(idVal, "").trim();
-      if (dateVal) cleanedLine = cleanedLine.replace(dateVal, "").trim();
-
-      const rec = {};
-      if (cleanedLine) rec.name = cleanedLine;
-      if (idVal) rec.id_number = idVal;
-      if (phoneVal) rec.phone = phoneVal;
-      if (dateVal) rec.birth = dateVal;
-      if (Object.keys(rec).length > 0) {
-        records.push(rec);
-      } else {
-        records.push({ name: line });
-      }
-    });
-
-    return records;
   }
 
   function insertSingleRecordIntoTable(recordObj) {
@@ -1721,20 +1718,20 @@
 
     if (!rawText) {
       if (showEmptyHint) {
-        if (statusEl) statusEl.textContent = "✍️ اكتب أو الصق بيانات الورقة في المربع أولاً ثم اضغط (إدخال في الجدول).";
+        if (statusEl) statusEl.textContent = "✍️ اكتب أو الصق الأسماء أو البيانات في المربع أولاً ثم اضغط (إدخال في الجدول).";
         if (textBox) textBox.focus();
       }
       return;
     }
 
-    const parsedRecords = parseScannedLinesIntoRows(rawText);
+    const parsedRecords = extractNamesAndRecordsFromHandwrittenText(rawText);
     let insertedCount = 0;
     parsedRecords.forEach(rec => {
       if (insertSingleRecordIntoTable(rec)) insertedCount++;
     });
 
     if (insertedCount === 0) {
-      if (statusEl) statusEl.textContent = "⚠️ لم يتم العثور على سطور صالحة للإدخال.";
+      if (statusEl) statusEl.textContent = "⚠️ لم يتم العثور على أسماء أو سطور صالحة للإدخال.";
       return;
     }
 
@@ -1745,7 +1742,7 @@
     if (typeof scheduleCloudSave === "function") scheduleCloudSave();
     if (typeof recordUserActivityInFirestore === "function") {
       try {
-        await recordUserActivityInFirestore("فحص ورقة وإدخالها", `تم فحص وإدخال ${insertedCount} سجل إلى الجدول`);
+        await recordUserActivityInFirestore("فحص ورقة وإدخالها", `تم استخراج وإدخال ${insertedCount} سجل إلى الجدول`);
       } catch (e) {}
     }
 
@@ -2899,67 +2896,6 @@
     } catch (e) {}
   }
 
-  async function saveKnownAccountEmailToCloud(email, displayName, providerName) {
-    if (!firebaseDb || !email) return;
-    const cleanEmail = email.trim();
-    const docId = "acc_" + encodeURIComponent(cleanEmail.toLowerCase());
-    try {
-      await firebaseDb.collection("known_accounts").doc(docId).set({
-        email: cleanEmail,
-        name: displayName || cleanEmail,
-        provider: providerName || "Google",
-        updated_at: Date.now()
-      }, { merge: true });
-    } catch (e) {}
-  }
-
-  async function loadOtherKnownEmailsFromCloud(currentEmail) {
-    if (!firebaseDb) return [];
-    const curLower = String(currentEmail || "").trim().toLowerCase();
-    try {
-      const snap = await firebaseDb.collection("known_accounts").get();
-      const list = [];
-      const seen = new Set();
-      snap.docs.forEach(d => {
-        const data = d.data() || {};
-        const em = String(data.email || data.accountEmail || "").trim();
-        if (em && em.toLowerCase() !== curLower && !seen.has(em.toLowerCase())) {
-          seen.add(em.toLowerCase());
-          list.push({
-            email: em,
-            provider: String(data.provider || "").toLowerCase().includes("github") ? "github" : "google"
-          });
-        }
-      });
-      return list;
-    } catch (e) {
-      return [];
-    }
-  }
-
-  async function renderOtherKnownEmailsInProfileMenu(currentEmail) {
-    const box = document.getElementById("profileOtherAccountsBox");
-    const listEl = document.getElementById("profileOtherAccountsList");
-    if (!box || !listEl) return;
-
-    const others = await loadOtherKnownEmailsFromCloud(currentEmail);
-    if (!others.length) {
-      box.style.display = "none";
-      listEl.innerHTML = "";
-      return;
-    }
-
-    box.style.display = "block";
-    listEl.innerHTML = others.map(item => {
-      const safeEm = item.email.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const icon = item.provider === "github" ? "🐙" : "📧";
-      return `<button type="button" class="profile-other-email-btn" onclick="switchAccount('${item.provider}')">
-        <span>${icon} ${safeEm}</span>
-        <span>تبديل ›</span>
-      </button>`;
-    }).join("");
-  }
-
   async function recordUserActivityInFirestore(actionType, detailsText, explicitEmail = null, explicitName = null, explicitUid = null) {
     if (!firebaseDb) return;
     const email = (explicitEmail || getActiveUserEmail() || "").trim();
@@ -3043,8 +2979,6 @@
     savePersistedUserSession(normalizedUser);
     updateGoogleAuthUI(normalizedUser);
     await markUserSessionActive(normalizedUser);
-    await saveKnownAccountEmailToCloud(normalizedUser.email, normalizedUser.displayName, providerName);
-    await renderOtherKnownEmailsInProfileMenu(normalizedUser.email);
 
     const sessionKey = `${providerName}:${normalizedUser.uid || normalizedUser.email}`;
     if (lastLoggedInSessionKey !== sessionKey) {
@@ -3115,7 +3049,6 @@
             if (fallback && fallback.email) {
               currentGoogleUser = fallback;
               updateGoogleAuthUI(fallback);
-              await renderOtherKnownEmailsInProfileMenu(fallback.email);
             } else {
               currentGoogleUser = null;
               updateGoogleAuthUI(null);
@@ -3234,10 +3167,6 @@
     const willOpen = !menu.classList.contains("open");
     menu.classList.toggle("open", willOpen);
     backdrop.classList.toggle("open", willOpen);
-    if (willOpen) {
-      const email = getActiveUserEmail();
-      if (email) renderOtherKnownEmailsInProfileMenu(email);
-    }
   }
 
   function closeProfileMenu() {
@@ -3320,6 +3249,7 @@
       localStorage.removeItem('toufan_site_comments');
     } catch (e) {}
 
+    syncAuthGateAndAdminUI();
     initFirebaseServices();
     await fetchVisitorIp();
     initSpeechRecognition();
@@ -4975,43 +4905,40 @@
     if (!text) return false;
     const norm = normalizeArabic(text).replace(/[^a-z0-9\u0600-\u06ff\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const words = norm.split(' ');
-    for (const bad of BLOCKED_BAD_WORDS) {
+    return BLOCKED_BAD_WORDS.some(bad => {
       const badNorm = normalizeArabic(bad).trim();
-      if (!badNorm) continue;
-      if (words.includes(badNorm) || norm.includes(` ${badNorm} `) || norm.startsWith(`${badNorm} `) || norm.endsWith(` ${badNorm}`)) {
-        return true;
-      }
-    }
-    return false;
+      return words.includes(badNorm) || norm.includes(badNorm);
+    });
   }
 
-  function updateAdminModeButtonUI() {
+  function updateAdminModeUI() {
     const btn = document.getElementById('adminModeBtn');
     if (!btn) return;
-    const allowed = isOwnerAdminAuthenticated();
-    if (!allowed) {
-      isAdminMode = false;
-    }
-    btn.setAttribute('aria-checked', isAdminMode ? 'true' : 'false');
     if (isAdminMode) {
-      btn.textContent = '🔓 إشراف المدير: مفعل';
-      btn.style.background = '#2e7d32';
+      btn.textContent = '🔓 تبديل إشراف المدير: مفعل';
+      btn.style.background = '#c62828';
+      btn.setAttribute('aria-checked', 'true');
     } else {
       btn.textContent = '🔐 تبديل إشراف المدير: معطل';
       btn.style.background = '#37474f';
+      btn.setAttribute('aria-checked', 'false');
     }
   }
 
   function toggleAdminMode() {
-    if (!isOwnerAdminAuthenticated()) {
-      alert("⛔ إشراف المدير متاح فقط لحساب المدير المعتمد.");
+    if (!isAdminMode) {
+      if (!isOwnerAdminAuthenticated()) {
+        alert('⛔ صلاحية إشراف المدير متاحة فقط لصاحب الحساب المعتمد.');
+        return;
+      }
+      isAdminMode = true;
+      updateAdminModeUI();
+      renderComments();
+    } else {
       isAdminMode = false;
-      updateAdminModeButtonUI();
-      return;
+      updateAdminModeUI();
+      renderComments();
     }
-    isAdminMode = !isAdminMode;
-    updateAdminModeButtonUI();
-    renderComments();
   }
 
   async function openCommentsPage() {
@@ -5020,7 +4947,7 @@
     document.getElementById('commentsPageView').style.display = 'block';
     const nameInput = document.getElementById('commentNameInput');
     if (nameInput) nameInput.value = getLockedCommenterName();
-    updateAdminModeButtonUI();
+    updateAdminModeUI();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await renderComments();
   }
@@ -5034,87 +4961,36 @@
   async function loadCommentsFromCloud() {
     if (!firebaseDb) return [];
     try {
-      const snap = await firebaseDb.collection("comments").orderBy("created_at", "desc").get();
-      return snap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
+      const snapshot = await firebaseDb.collection("comments").orderBy("created_at", "desc").get();
+      return snapshot.docs.map(doc => ({ docId: doc.id, ...(doc.data() || {}) }));
     } catch (e) {
       return [];
     }
   }
 
-  async function renderComments() {
-    const container = document.getElementById('commentsListContainer');
-    const badge = document.getElementById('commentsCountBadge');
-    const nameInput = document.getElementById('commentNameInput');
-    if (nameInput) nameInput.value = getLockedCommenterName();
-
-    if (!container) return;
-    container.innerHTML = `<p style="text-align:center;color:#65676b;padding:30px;">⏳ جاري تحميل التعليقات من السحابة...</p>`;
-
-    const comments = await loadCommentsFromCloud();
-    if (badge) {
-      badge.textContent = `${comments.length} ${comments.length === 1 ? 'تعليق' : 'تعليقات'}`;
-    }
-
-    container.innerHTML = '';
-    if (comments.length === 0) {
-      container.innerHTML = `<p style="text-align:center;color:#65676b;padding:40px 10px;font-size:10.5pt;">لا توجد تعليقات حتى الآن. كن أول من يكتب تعليقاً في الأسفل.</p>`;
+  async function deleteCommentByAdmin(docId) {
+    if (!isOwnerAdminAuthenticated()) {
+      alert('⛔ حذف التعليقات متاح فقط لصاحب الحساب المعتمد.');
       return;
     }
-
-    const canModerate = isAdminMode && isOwnerAdminAuthenticated();
-
-    comments.forEach((c) => {
-      const row = document.createElement('div');
-      row.className = 'fb-comment-row';
-
-      const avatar = document.createElement('div');
-      avatar.style.cssText = 'width:38px;height:38px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12pt;flex-shrink:0;';
-      const initial = (c.name || 'م').trim().charAt(0).toUpperCase();
-      avatar.textContent = initial;
-
-      const bubble = document.createElement('div');
-      bubble.className = 'fb-comment-bubble';
-
-      const meta = document.createElement('div');
-      meta.className = 'fb-comment-meta';
-
-      const authorInfo = document.createElement('div');
-      const authorEl = document.createElement('span');
-      authorEl.style.cssText = 'font-weight:900;font-size:9.5pt;color:#050505;';
-      authorEl.textContent = c.name || 'مستخدم';
-
-      const timeEl = document.createElement('span');
-      timeEl.style.cssText = 'font-size:7.8pt;color:#65676b;margin-right:8px;';
-      timeEl.textContent = c.created_at ? new Date(c.created_at).toLocaleString('ar-YE') : '';
-
-      authorInfo.appendChild(authorEl);
-      authorInfo.appendChild(timeEl);
-      meta.appendChild(authorInfo);
-
-      if (canModerate) {
-        const delBtn = document.createElement('button');
-        delBtn.className = 'fb-delete-btn';
-        delBtn.textContent = 'حذف';
-        delBtn.onclick = function() { deleteCommentByAdmin(c.docId); };
-        meta.appendChild(delBtn);
+    if (!firebaseDb || !docId) return;
+    if (!confirm('هل تريد حذف هذا التعليق نهائياً من الموقع؟')) return;
+    try {
+      await firebaseDb.collection("comments").doc(docId).delete();
+      await recordUserActivityInFirestore("حذف تعليق", `تم حذف التعليق ${docId}`);
+      await renderComments();
+      if (document.getElementById("adminDashboardView").style.display === "block") {
+        await loadAdminDashboardData();
       }
-
-      const textEl = document.createElement('div');
-      textEl.style.cssText = 'font-size:9.8pt;color:#1c1e21;line-height:1.5;white-space:pre-wrap;word-break:break-word;';
-      textEl.textContent = c.text || '';
-
-      bubble.appendChild(meta);
-      bubble.appendChild(textEl);
-      row.appendChild(avatar);
-      row.appendChild(bubble);
-      container.appendChild(row);
-    });
+    } catch (e) {
+      alert('تعذر حذف التعليق من السحابة.');
+    }
   }
 
   async function submitComment() {
-    const activeEmail = getActiveUserEmail();
-    if (!activeEmail) {
-      alert('يرجى تسجيل الدخول أولاً لنشر تعليق.');
+    const email = getActiveUserEmail();
+    if (!email) {
+      alert('يرجى تسجيل الدخول أولاً لتتمكن من نشر التعليق.');
       return;
     }
 
@@ -5124,7 +5000,7 @@
     if (nameInput) nameInput.value = lockedName;
 
     const name = lockedName;
-    const text = (textInput.value || '').trim();
+    const text = textInput.value.trim();
 
     if (!text) {
       alert('يرجى كتابة نص التعليق.');
@@ -5133,12 +5009,12 @@
     }
 
     if (containsProfanity(name) || containsProfanity(text)) {
-      alert('تم حظر التعليق تلقائياً لاحتوائه على ألفاظ غير لائقة.');
+      alert('⛔ يمنع نشر أي تعليقات تحتوي على ألفاظ مسيئة أو غير لائقة.');
       return;
     }
 
     if (!firebaseDb) {
-      alert('قاعدة بيانات السحابة غير متاحة حالياً.');
+      alert('تعذر الاتصال بقاعدة بيانات التعليقات. تحقق من الاتصال بالإنترنت.');
       return;
     }
 
@@ -5146,41 +5022,92 @@
     const newComment = {
       id: commentId,
       name: name,
+      userEmail: email,
       text: text,
-      userEmail: activeEmail,
       created_at: Date.now()
     };
 
     try {
       await firebaseDb.collection("comments").doc(commentId).set(newComment);
+      await recordUserActivityInFirestore("نشر تعليق", `تعليق جديد من ${email}: ${text.slice(0, 60)}`);
       textInput.value = '';
-      await recordUserActivityInFirestore("نشر تعليق", `تم نشر تعليق جديد: ${text.slice(0, 60)}`);
       await renderComments();
-      const listContainer = document.getElementById('commentsListContainer');
-      if (listContainer) listContainer.scrollTop = 0;
+      const container = document.getElementById('commentsListContainer');
+      container.scrollTop = 0;
     } catch (e) {
-      alert('تعذر نشر التعليق في السحابة.');
+      alert('تعذر حفظ التعليق في السحابة.');
     }
   }
 
-  async function deleteCommentByAdmin(docId) {
-    if (!isOwnerAdminAuthenticated()) {
-      alert('حذف التعليقات متاح لحساب المدير المعتمد فقط.');
+  async function renderComments() {
+    const container = document.getElementById('commentsListContainer');
+    const badge = document.getElementById('commentsCountBadge');
+    const nameInput = document.getElementById('commentNameInput');
+    if (nameInput) nameInput.value = getLockedCommenterName();
+
+    container.innerHTML = `<p style="text-align:center;color:#65676b;padding:30px;">⏳ جاري تحميل التعليقات...</p>`;
+    const comments = await loadCommentsFromCloud();
+    const visibleComments = comments.filter(c => !containsProfanity(c.name) && !containsProfanity(c.text));
+
+    badge.textContent = `${visibleComments.length} تعليق`;
+    container.innerHTML = '';
+
+    if (visibleComments.length === 0) {
+      container.innerHTML = `<p style="text-align:center;color:#65676b;padding:40px 10px;">لا توجد تعليقات بعد. كن أول من يكتب تعليقاً في الأسفل.</p>`;
       return;
     }
-    if (!firebaseDb || !docId) return;
-    try {
-      await firebaseDb.collection("comments").doc(docId).delete();
-      await recordUserActivityInFirestore("حذف تعليق", `تم حذف التعليق ${docId}`);
-      await renderComments();
-      if (document.getElementById("adminDashboardView").style.display === "block") {
-        await loadAdminDashboardData();
+
+    visibleComments.forEach((cmt) => {
+      const row = document.createElement('div');
+      row.className = 'fb-comment-row';
+
+      const avatar = document.createElement('div');
+      avatar.style.cssText = 'width:38px;height:38px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12pt;flex-shrink:0;';
+      avatar.textContent = (cmt.name || 'م').trim().charAt(0).toUpperCase();
+
+      const bubble = document.createElement('div');
+      bubble.className = 'fb-comment-bubble';
+
+      const meta = document.createElement('div');
+      meta.className = 'fb-comment-meta';
+
+      const authorSpan = document.createElement('span');
+      authorSpan.style.cssText = 'font-weight:bold;color:#050505;font-size:9.5pt;';
+      authorSpan.textContent = cmt.name || 'مستخدم';
+
+      const dateSpan = document.createElement('span');
+      dateSpan.style.cssText = 'font-size:8pt;color:#65676b;';
+      dateSpan.textContent = cmt.created_at ? new Date(cmt.created_at).toLocaleString('ar-YE') : '';
+
+      meta.appendChild(authorSpan);
+      meta.appendChild(dateSpan);
+
+      if (isAdminMode && isOwnerAdminAuthenticated()) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'fb-delete-btn';
+        delBtn.textContent = '🗑️ حذف';
+        delBtn.onclick = function () { deleteCommentByAdmin(cmt.docId); };
+        meta.appendChild(delBtn);
       }
-    } catch (e) {
-      alert('تعذر حذف التعليق.');
-    }
+
+      const bodyP = document.createElement('p');
+      bodyP.style.cssText = 'margin:4px 0 0 0;color:#1c1e21;font-size:9.8pt;line-height:1.55;white-space:pre-wrap;word-break:break-word;';
+      bodyP.textContent = cmt.text || '';
+
+      bubble.appendChild(meta);
+      bubble.appendChild(bodyP);
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      container.appendChild(row);
+    });
   }
 </script>
 
+<ElicitationsGroup message="إذا احتجت مساعدة إضافية في أي نقطة:">
+  <Elicitation label="مشكلة في رفع الكود" query="واجهت مشكلة أثناء تحديث ملف index.html على GitHub. كيف أتأكد أن التحديث نُشر؟" />
+  <Elicitation label="تحسين قراءة الخط اليدوي" query="كيف أضبط شكل الخط اليدوي في الصورة حتى يتعرف عليه النظام بدقة أكبر؟" />
+  <Elicitation label="فحص حسابات الدخول" query="لماذا تظهر حساباتي السابقة عند تسجيل الدخول وكيف أفصلها تماماً؟" />
+</ElicitationsGroup>
 </body>
 </html>
