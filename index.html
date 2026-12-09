@@ -409,7 +409,6 @@
       cursor: text !important;
     }
 
-    /* ضمان ظهور منطقة الجداول بوضوح في الجوال والكمبيوتر */
     #pagesWrapper {
       display: block !important;
       visibility: visible !important;
@@ -892,7 +891,6 @@
   </div>
 </div>
 
-<!-- نافذة اختيار بين الإدخال الجماعي للأسماء واللصق الذكي من زر واحد -->
 <div id="importChoiceModal" class="custom-modal">
   <div class="modal-content" style="max-width:420px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00838f;padding-bottom:10px;margin-bottom:12px;gap:10px;">
@@ -909,6 +907,27 @@
         <span>🧠 لصق ذكي (توزيع حقول السجل)</span>
         <span>›</span>
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إدخال البيانات اليدوية إلى ملف PDF (تظهر للمدير فقط) -->
+<div id="ownerManualToPdfModal" class="custom-modal">
+  <div class="modal-content" style="max-width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #311b92;padding-bottom:10px;margin-bottom:12px;gap:10px;">
+      <h3 style="margin:0;color:#311b92;font-size:12pt;">📥 إدخال البيانات اليدوية إلى ملف PDF (للمدير)</h3>
+      <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeOwnerManualToPdfModal()">✖ إغلاق</button>
+    </div>
+    <p style="margin:0 0 10px 0;font-size:8.8pt;color:#555;line-height:1.6;">
+      يجمع هذا الزر البيانات اليدوية الموجودة في الجدول مع ملف PDF تختاره، ويصدرهما في ملف PDF واحد جاهز للتحميل.
+    </p>
+    <div style="margin-bottom:12px;border:1.5px dashed #7e57c2;padding:12px;border-radius:8px;background:#f8f5ff;">
+      <label style="display:block;font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:6px;">اختر ملف PDF لدمج البيانات معه:</label>
+      <input type="file" id="ownerManualPdfFileInput" accept=".pdf" style="width:100%;font-size:9pt;">
+    </div>
+    <div id="ownerManualPdfStatus" style="font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:10px;min-height:20px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn" style="background:#311b92;color:#fff;padding:8px 18px;font-size:9.5pt;" onclick="mergeManualDataWithPdfAndExport()">⚙️ دمج وحفظ PDF</button>
     </div>
   </div>
 </div>
@@ -1116,6 +1135,7 @@
   </div>
 
   <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
+  <button id="ownerManualToPdfBtn" type="button" class="btn" style="background:#311b92;color:#fff;display:none;" onclick="openOwnerManualToPdfModal()" title="للمدير فقط: دمج البيانات اليدوية مع ملف PDF وحفظه كـ PDF">📥 إدخال يدوي لـ PDF</button>
 
   <button class="btn btn-green" onclick="openExportChoiceModal()">📤 تصدير / حفظ (PDF / Excel)</button>
   <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض صور الجداول وتنزيلها وإضافتها">📋 الجداول (210)</button>
@@ -1128,7 +1148,6 @@
     <button id="stopMicBtn" class="btn btn-mic-stop" onclick="stopSpeechRecognition()" disabled>⏹️ إيقاف</button>
   </div>
 
-  <!-- زر واحد يجمع الإدخال الجماعي للأسماء واللصق الذكي -->
   <button class="btn btn-teal" onclick="openImportChoiceModal()" title="إدخال جماعي للأسماء أو لصق ذكي لتوزيع بيانات السجل">📥 إدخال / لصق ذكي</button>
 
   <button class="btn btn-indigo" onclick="openPdfModal()" title="رفع ملف PDF واستخراج نصوصه وأسمائه لتعبئتها في الجدول وتعديلها">📂 استخراج من PDF</button>
@@ -1389,6 +1408,139 @@
       openSmartRecordModal();
     } else {
       openBulkImportModal();
+    }
+  }
+
+  function openOwnerManualToPdfModal() {
+    if (!isOwnerAdminAuthenticated()) {
+      alert("⛔ هذا الزر متاح للمدير فقط.");
+      return;
+    }
+    const fileInput = document.getElementById("ownerManualPdfFileInput");
+    const statusEl = document.getElementById("ownerManualPdfStatus");
+    if (fileInput) fileInput.value = "";
+    if (statusEl) statusEl.textContent = "";
+    const modal = document.getElementById("ownerManualToPdfModal");
+    if (modal) modal.style.display = "flex";
+  }
+
+  function closeOwnerManualToPdfModal() {
+    const modal = document.getElementById("ownerManualToPdfModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  function collectManualTableRecords() {
+    const records = [];
+    const tables = document.querySelectorAll(".dynamicTable");
+    tables.forEach(table => {
+      const headers = Array.from(table.querySelectorAll("thead th")).map(th => (th.innerText || th.textContent || "").trim());
+      table.querySelectorAll("tbody tr").forEach(row => {
+        const inputs = Array.from(row.querySelectorAll(".table-input"));
+        const pairs = [];
+        inputs.forEach((inp, idx) => {
+          const val = (inp.value || inp.getAttribute("value") || "").trim();
+          if (val) {
+            const colLabel = headers[idx + 1] || `حقل ${idx + 1}`;
+            pairs.push(`${colLabel}: ${val}`);
+          }
+        });
+        if (pairs.length > 0) {
+          records.push(pairs.join(" | "));
+        }
+      });
+    });
+    return records;
+  }
+
+  async function mergeManualDataWithPdfAndExport() {
+    if (!isOwnerAdminAuthenticated()) {
+      alert("⛔ هذا الإجراء متاح للمدير فقط.");
+      return;
+    }
+    const fileInput = document.getElementById("ownerManualPdfFileInput");
+    const statusEl = document.getElementById("ownerManualPdfStatus");
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+      alert("يرجى اختيار ملف PDF أولاً.");
+      return;
+    }
+    if (!window.jspdf || !window.jspdf.jsPDF || !window.pdfjsLib) {
+      alert("مكتبات PDF لم تكتمل بعد. تحقق من الاتصال بالإنترنت وأعد المحاولة.");
+      return;
+    }
+
+    const manualRecords = collectManualTableRecords();
+    if (manualRecords.length === 0) {
+      alert("لا توجد بيانات يدوية مدخلة في الجدول لدمجها.");
+      return;
+    }
+
+    try {
+      if (statusEl) statusEl.textContent = "⏳ جاري قراءة ملف PDF ودمج البيانات اليدوية...";
+      const file = fileInput.files[0];
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+      const { jsPDF } = window.jspdf;
+      const outDoc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = outDoc.internal.pageSize.getWidth();
+      const pageH = outDoc.internal.pageSize.getHeight();
+      let hasPage = false;
+
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        const page = await pdfDoc.getPage(p);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        if (hasPage) outDoc.addPage("a4", "portrait");
+        const ratio = canvas.width / canvas.height;
+        let drawW = pageW - 20;
+        let drawH = drawW / ratio;
+        if (drawH > pageH - 20) {
+          drawH = pageH - 20;
+          drawW = drawH * ratio;
+        }
+        const x = (pageW - drawW) / 2;
+        const y = (pageH - drawH) / 2;
+        outDoc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", x, y, drawW, drawH);
+        hasPage = true;
+      }
+
+      const summaryCanvas = document.createElement("canvas");
+      summaryCanvas.width = 1240;
+      summaryCanvas.height = 1754;
+      const sCtx = summaryCanvas.getContext("2d");
+      sCtx.fillStyle = "#ffffff";
+      sCtx.fillRect(0, 0, summaryCanvas.width, summaryCanvas.height);
+
+      sCtx.fillStyle = "#311b92";
+      sCtx.fillRect(0, 0, summaryCanvas.width, 70);
+      sCtx.fillStyle = "#ffffff";
+      sCtx.font = "bold 28px Cairo, sans-serif";
+      sCtx.textAlign = "right";
+      sCtx.fillText("البيانات اليدوية المدمجة مع ملف PDF", summaryCanvas.width - 40, 45);
+
+      sCtx.fillStyle = "#111827";
+      sCtx.font = "bold 20px Cairo, sans-serif";
+      let curY = 115;
+      manualRecords.forEach((rec, idx) => {
+        const line = `${idx + 1}. ${rec}`;
+        sCtx.fillText(line.slice(0, 115), summaryCanvas.width - 40, curY);
+        curY += 34;
+        if (curY > summaryCanvas.height - 50) return;
+      });
+
+      if (hasPage) outDoc.addPage("a4", "portrait");
+      outDoc.addImage(summaryCanvas.toDataURL("image/jpeg", 0.92), "JPEG", 10, 10, pageW - 20, pageH - 20);
+      outDoc.save("merged_manual_pdf.pdf");
+
+      await recordUserActivityInFirestore("إدخال يدوي لـ PDF", `تم دمج ${manualRecords.length} سجل يدوي مع ملف PDF`);
+      if (statusEl) statusEl.textContent = "✅ تم إنشاء وحفظ ملف merged_manual_pdf.pdf بنجاح.";
+    } catch (err) {
+      if (statusEl) statusEl.textContent = "❌ تعذر دمج الملف: " + (err.message || err);
     }
   }
 
@@ -2488,6 +2640,7 @@
   function syncAuthGateAndAdminUI() {
     const gate = document.getElementById("authGateOverlay");
     const adminBtn = document.getElementById("adminOwnerNavBtn");
+    const ownerManualPdfBtn = document.getElementById("ownerManualToPdfBtn");
     const adminView = document.getElementById("adminDashboardView");
     const signedIn = Boolean(getActiveUserEmail());
     const allowedAdmin = isOwnerAdminAuthenticated();
@@ -2498,9 +2651,15 @@
     if (adminBtn) {
       adminBtn.style.display = allowedAdmin ? "inline-flex" : "none";
     }
-    if (!allowedAdmin && adminView && adminView.style.display === "block") {
-      adminView.style.display = "none";
-      document.getElementById("pagesWrapper").style.display = "block";
+    if (ownerManualPdfBtn) {
+      ownerManualPdfBtn.style.display = allowedAdmin ? "inline-flex" : "none";
+    }
+    if (!allowedAdmin) {
+      closeOwnerManualToPdfModal();
+      if (adminView && adminView.style.display === "block") {
+        adminView.style.display = "none";
+        document.getElementById("pagesWrapper").style.display = "block";
+      }
     }
     updateSummaryStrip();
   }
@@ -4603,262 +4762,208 @@
   let isAdminModeActive = false;
 
   const OFFENSIVE_WORDS = [
-    'كلب', 'حمار', 'غبي', 'احمق', 'أحمق', 'خرا', 'خراء', 'كس', 'عرص', 'منيك',
-    'شرموط', 'شرموطة', 'قحبة', 'قحبه', 'زق', 'لعنة', 'لعنه', 'حقير', 'وسخ',
-    'نجس', 'عاهرة', 'عاهره', 'منيوك', 'زاني', 'تافه', 'سافل', 'منحط', 'ابن الكلب',
-    'ابن الحرام', 'يلعن', 'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'cunt',
-    'dick', 'pussy', 'whore', 'slut'
+    'كلب', 'حمار', 'غبي', 'احمق', 'أحمق', 'خسيس', 'قذر', 'تافه', 'حقير',
+    'سافل', 'منحط', 'زبال', 'نذل', 'واطي', 'شرموط', 'قحبة', 'عاهر', 'عاهرة',
+    'خول', 'معرص', 'منيوك', 'متناك', 'كسم', 'طيز', 'زب', 'يلعن', 'لعنة',
+    'حيوان', 'بهيمة', 'خنزير', 'معتوه', 'اهبل', 'أهبل', 'مغفل', 'فاشل'
   ];
 
-  function containsOffensiveWords(text) {
-    const normalized = normalizeArabic(text).toLowerCase();
+  function containsOffensiveLanguage(text) {
+    if (!text) return false;
+    const normalized = normalizeArabic(text).replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, ' ');
+    const compacted = normalized.replace(/\s+/g, '');
     return OFFENSIVE_WORDS.some(word => {
-      const normWord = normalizeArabic(word).toLowerCase();
-      return normalized.includes(normWord);
+      const cleanWord = normalizeArabic(word).replace(/\s+/g, '');
+      if (!cleanWord) return false;
+      const regex = new RegExp(`(^|\\s)${cleanWord}(\\s|$)`, 'i');
+      return regex.test(normalized) || compacted.includes(cleanWord);
     });
   }
 
-  const AVATAR_COLORS = ['#1877f2', '#00695c', '#6a1b9a', '#ad1457', '#d84315', '#2e7d32', '#4527a0', '#00838f', '#c62828', '#3f51b5'];
-
-  function getAvatarForName(name) {
-    const clean = (name || 'زائر').trim() || 'زائر';
-    let hash = 0;
-    for (let i = 0; i < clean.length; i++) {
-      hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
-    }
-    const color = AVATAR_COLORS[hash % AVATAR_COLORS.length];
-    const letter = clean.charAt(0).toUpperCase();
-    return { color, letter };
-  }
-
-  function formatCommentsCountLabel(count) {
-    if (count === 0) return '0 تعليق';
-    if (count === 1) return 'تعليق واحد';
-    if (count === 2) return 'تعليقان';
-    if (count >= 3 && count <= 10) return `${count} تعليقات`;
-    return `${count} تعليقاً`;
-  }
-
-  function updateCommentsCountBadge(count) {
-    const badge = document.getElementById('commentsCountBadge');
-    if (badge) {
-      badge.textContent = formatCommentsCountLabel(count);
-    }
-  }
-
-  function updateAdminButtonLabel() {
+  function updateAdminModeButton() {
     const btn = document.getElementById('adminModeBtn');
     if (!btn) return;
-    btn.setAttribute('aria-checked', isAdminModeActive ? 'true' : 'false');
+    btn.setAttribute('aria-checked', String(isAdminModeActive));
     if (isAdminModeActive) {
-      btn.textContent = '🔓 تبديل إشراف المدير: مفعل';
-      btn.style.background = '#c62828';
+      btn.textContent = '🔓 إشراف المدير: مفعل (حذف أي تعليق)';
+      btn.style.background = '#2e7d32';
     } else {
       btn.textContent = '🔐 تبديل إشراف المدير: معطل';
       btn.style.background = '#37474f';
     }
   }
 
-  async function toggleAdminMode() {
+  function toggleAdminMode() {
     if (isAdminModeActive) {
       isAdminModeActive = false;
-      updateAdminButtonLabel();
-      await renderComments();
+      updateAdminModeButton();
+      renderComments();
       return;
     }
-    if (isOwnerAdminAuthenticated()) {
+    const enteredPin = prompt('أدخل رمز المدير لتفعيل صلاحية الإشراف وحذف أي تعليق:');
+    if (enteredPin === null) return;
+    if (enteredPin.trim() === COMMENTS_ADMIN_PIN) {
       isAdminModeActive = true;
-      updateAdminButtonLabel();
-      await renderComments();
-      return;
+      updateAdminModeButton();
+      alert('✅ تم تفعيل إشراف المدير.');
+      renderComments();
+    } else {
+      alert('❌ رمز المدير غير صحيح.');
     }
-    const pin = prompt('أدخل رمز إشراف المدير لتفعيل التبديل:');
-    if (pin === null) return;
-    if (pin.trim() !== COMMENTS_ADMIN_PIN) {
-      alert('❌ الرمز غير صحيح.');
-      return;
-    }
-    isAdminModeActive = true;
-    updateAdminButtonLabel();
-    await renderComments();
-  }
-
-  async function loadCommentsFromCloud() {
-    if (!firebaseDb) return [];
-    try {
-      const snapshot = await firebaseDb.collection('comments').orderBy('created_at', 'asc').get();
-      return snapshot.docs.map(docSnap => {
-        const r = docSnap.data() || {};
-        return {
-          id: r.id || docSnap.id,
-          name: r.name || r.userEmail || 'مستخدم',
-          text: r.text || '',
-          userEmail: r.userEmail || '',
-          time: r.created_at || Date.now()
-        };
-      });
-    } catch (e) {
-      return [];
-    }
-  }
-
-  async function saveCommentToCloud(commentObj) {
-    if (!firebaseDb) {
-      return { ok: false, error: 'قاعدة بيانات Firebase غير متصلة بعد. تحقق من إعدادات Firestore.' };
-    }
-    const activeEmail = getActiveUserEmail();
-    if (!activeEmail) {
-      return { ok: false, error: 'يجب تسجيل الدخول أولاً لإضافة تعليق.' };
-    }
-    const lockedName = getLockedCommenterName();
-    try {
-      await firebaseDb.collection('comments').doc(String(commentObj.id)).set({
-        id: commentObj.id,
-        name: lockedName,
-        text: commentObj.text,
-        userEmail: activeEmail,
-        provider: (currentGoogleUser && currentGoogleUser.providerName) || "Google",
-        userUid: (currentGoogleUser && currentGoogleUser.uid) || "",
-        created_at: commentObj.time
-      });
-      return { ok: true };
-    } catch (e) {
-      return { ok: false, error: e.message || 'مشكلة اتصال بقاعدة البيانات' };
-    }
-  }
-
-  async function deleteCommentByAdmin(commentId) {
-    if (!isAdminModeActive) return;
-    if (!confirm('هل تريد حذف هذا التعليق نهائياً؟')) return;
-
-    if (firebaseDb) {
-      try {
-        await firebaseDb.collection('comments').doc(String(commentId)).delete();
-      } catch (e) {}
-    }
-
-    await renderComments();
-    const adminView = document.getElementById("adminDashboardView");
-    if (adminView && adminView.style.display === "block") {
-      await loadAdminDashboardData();
-    }
-  }
-
-  async function renderComments() {
-    const container = document.getElementById('commentsListContainer');
-    container.innerHTML = '<p style="text-align:center;color:#65676b;padding:24px;">⏳ جاري تحميل التعليقات من السحابة...</p>';
-    updateCommentsCountBadge(0);
-    updateAdminButtonLabel();
-
-    const comments = await loadCommentsFromCloud();
-    const list = Array.isArray(comments) ? comments : [];
-    updateCommentsCountBadge(list.length);
-
-    if (list.length === 0) {
-      container.innerHTML = '<p style="text-align:center;color:#65676b;padding:32px;">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
-      return;
-    }
-
-    const canDeleteAny = isAdminModeActive;
-
-    container.innerHTML = list.slice().reverse().map(c => {
-      const avatar = getAvatarForName(c.name);
-      const safeName = (c.name || c.userEmail || 'مستخدم').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const safeText = (c.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const safeEmail = (c.userEmail || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const dateStr = c.time ? new Date(c.time).toLocaleString('ar-YE') : '';
-      const emailBadgeHtml = (isOwnerAdminAuthenticated() && safeEmail)
-        ? `<span style="font-size:8pt;color:#00695c;font-weight:bold;">[${safeEmail}]</span>`
-        : '';
-      const deleteBtnHtml = canDeleteAny
-        ? `<button class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.id).replace(/'/g, '')}')" title="حذف التعليق">🗑️ حذف</button>`
-        : '';
-
-      return `
-        <div class="fb-comment-row">
-          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:${avatar.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13pt;">
-            ${avatar.letter}
-          </div>
-          <div class="fb-comment-bubble">
-            <div class="fb-comment-meta">
-              <span style="font-weight:900;color:#1c1e21;font-size:10pt;">${safeName} ${emailBadgeHtml}</span>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:8pt;color:#65676b;">${dateStr}</span>
-                ${deleteBtnHtml}
-              </div>
-            </div>
-            <div style="font-size:10pt;color:#1c1e21;white-space:pre-wrap;line-height:1.55;">${safeText}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
   }
 
   async function openCommentsPage() {
+    const lockedName = getLockedCommenterName();
+    if (!lockedName) {
+      alert('يرجى تسجيل الدخول بحسابك أولاً لتتمكن من فتح صفحة التعليقات.');
+      return;
+    }
     document.getElementById('pagesWrapper').style.display = 'none';
     document.getElementById('adminDashboardView').style.display = 'none';
     document.getElementById('commentsPageView').style.display = 'block';
     const nameInput = document.getElementById('commentNameInput');
     if (nameInput) {
-      nameInput.value = getLockedCommenterName();
+      nameInput.value = lockedName;
+      nameInput.readOnly = true;
     }
+    updateAdminModeButton();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await renderComments();
   }
 
   function closeCommentsPage() {
-    isAdminModeActive = false;
-    updateAdminButtonLabel();
     document.getElementById('commentsPageView').style.display = 'none';
     document.getElementById('adminDashboardView').style.display = 'none';
     document.getElementById('pagesWrapper').style.display = 'block';
   }
 
-  async function submitComment() {
-    const textInput = document.getElementById('commentTextInput');
-    const nameInput = document.getElementById('commentNameInput');
-    const lockedName = getLockedCommenterName();
-    const text = textInput.value.trim();
-
-    if (!lockedName) {
-      alert('يرجى تسجيل الدخول أولاً.');
-      return;
-    }
-    if (nameInput) {
-      nameInput.value = lockedName;
-    }
-    if (text === '') {
-      alert('يرجى كتابة نص التعليق أولاً.');
-      return;
-    }
-
-    if (containsOffensiveWords(lockedName) || containsOffensiveWords(text)) {
-      alert('🚫 تم حظر التعليق تلقائياً لاحتوائه على ألفاظ غير لائقة أو مسيئة.');
-      return;
-    }
-
-    const newComment = {
-      id: Date.now(),
-      name: lockedName,
-      text,
-      userEmail: getActiveUserEmail(),
-      time: Date.now()
-    };
-
-    const saved = await saveCommentToCloud(newComment);
-    if (saved.ok) {
-      textInput.value = '';
-      await recordUserActivityInFirestore("إضافة تعليق", `تم نشر تعليق بواسطة ${lockedName}`);
-      await renderComments();
-    } else {
-      alert('⚠️ تعذر إرسال التعليق:\n' + (saved.error || 'حاول مرة أخرى'));
+  async function loadCommentsFromCloud() {
+    if (!firebaseDb) return [];
+    try {
+      const snap = await firebaseDb.collection("comments").orderBy("created_at", "desc").get();
+      return snap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
+    } catch (e) {
+      return [];
     }
   }
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    });
+  async function submitComment() {
+    const lockedName = getLockedCommenterName();
+    const nameInput = document.getElementById('commentNameInput');
+    const textInput = document.getElementById('commentTextInput');
+    const email = getActiveUserEmail();
+
+    if (!lockedName || !email) {
+      alert('يرجى تسجيل الدخول أولاً قبل نشر التعليق.');
+      return;
+    }
+
+    const name = lockedName;
+    if (nameInput) nameInput.value = lockedName;
+    const text = textInput.value.trim();
+
+    if (!text) {
+      alert('يرجى كتابة نص التعليق قبل النشر.');
+      textInput.focus();
+      return;
+    }
+
+    if (containsOffensiveLanguage(name) || containsOffensiveLanguage(text)) {
+      alert('⛔ تم منع نشر التعليق لاحتوائه على ألفاظ أو عبارات مسيئة.');
+      return;
+    }
+
+    if (!firebaseDb) {
+      alert('تعذر الاتصال بقاعدة البيانات السحابية.');
+      return;
+    }
+
+    const commentId = `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const newComment = {
+      id: commentId,
+      name: name,
+      userEmail: email,
+      userUid: (currentGoogleUser && currentGoogleUser.uid) || "",
+      text: text,
+      createdAt: new Date().toLocaleString('ar-YE'),
+      created_at: Date.now()
+    };
+
+    try {
+      await firebaseDb.collection("comments").doc(commentId).set(newComment);
+      await recordUserActivityInFirestore("نشر تعليق", `علق ${name}: ${text}`);
+      textInput.value = '';
+      await renderComments();
+    } catch (e) {
+      alert('تعذر نشر التعليق في السحابة.');
+    }
+  }
+
+  async function deleteCommentByAdmin(docId) {
+    if (!isAdminModeActive && !isOwnerAdminAuthenticated()) {
+      alert('⛔ صلاحية الحذف متاحة للمدير فقط.');
+      return;
+    }
+    if (!firebaseDb || !docId) return;
+    if (!confirm('هل أنت متأكد من حذف هذا التعليق نهائياً؟')) return;
+    try {
+      await firebaseDb.collection("comments").doc(docId).delete();
+      await recordUserActivityInFirestore("حذف تعليق", `تم حذف التعليق ${docId}`);
+      if (document.getElementById("commentsPageView").style.display === "block") {
+        await renderComments();
+      }
+      if (document.getElementById("adminDashboardView").style.display === "block") {
+        await loadAdminDashboardData();
+      }
+    } catch (e) {
+      alert('تعذر حذف التعليق.');
+    }
+  }
+
+  async function renderComments() {
+    const listContainer = document.getElementById('commentsListContainer');
+    const countBadge = document.getElementById('commentsCountBadge');
+    if (!listContainer) return;
+
+    listContainer.innerHTML = `<p style="text-align:center;color:#65676b;padding:40px 10px;font-size:10pt;">⏳ جاري تحميل التعليقات من السحابة...</p>`;
+    const comments = await loadCommentsFromCloud();
+
+    if (countBadge) {
+      countBadge.textContent = `${comments.length} ${comments.length === 1 ? 'تعليق' : 'تعليقات'}`;
+    }
+
+    if (comments.length === 0) {
+      listContainer.innerHTML = `<p style="text-align:center;color:#65676b;padding:40px 10px;font-size:10.5pt;">لا توجد تعليقات حتى الآن. كن أول من يكتب تعليقاً في الأسفل.</p>`;
+      return;
+    }
+
+    const canDeleteAny = isAdminModeActive || isOwnerAdminAuthenticated();
+
+    listContainer.innerHTML = comments.map(c => {
+      const safeName = (c.name || 'مستخدم').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeText = (c.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeTime = (c.createdAt || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const initial = safeName.trim().charAt(0) || 'م';
+      const deleteBtnHtml = canDeleteAny
+        ? `<button type="button" class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.docId || c.id).replace(/'/g, "")}')">🗑️ حذف</button>`
+        : '';
+
+      return `
+        <div class="fb-comment-row">
+          <div style="width:38px;height:38px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12pt;flex-shrink:0;">${initial}</div>
+          <div class="fb-comment-bubble">
+            <div class="fb-comment-meta">
+              <div>
+                <strong style="font-size:9.8pt;color:#050505;">${safeName}</strong>
+                <span style="font-size:7.8pt;color:#65676b;margin-right:8px;">${safeTime}</span>
+              </div>
+              ${deleteBtnHtml}
+            </div>
+            <div style="font-size:10pt;color:#050505;line-height:1.55;white-space:pre-wrap;word-break:break-word;">${safeText}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 </script>
 </body>
