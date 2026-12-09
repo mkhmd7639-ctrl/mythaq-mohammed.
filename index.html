@@ -8,6 +8,7 @@
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -911,23 +912,24 @@
   </div>
 </div>
 
-<!-- نافذة إدخال البيانات اليدوية إلى ملف PDF (تظهر للمدير فقط) -->
+<!-- نافذة فحص أي ورقة وإدخال بياناتها إلى الجدول (للمدير فقط) -->
 <div id="ownerManualToPdfModal" class="custom-modal">
-  <div class="modal-content" style="max-width:520px;">
+  <div class="modal-content" style="max-width:580px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #311b92;padding-bottom:10px;margin-bottom:12px;gap:10px;">
-      <h3 style="margin:0;color:#311b92;font-size:12pt;">📥 إدخال البيانات اليدوية إلى ملف PDF (للمدير)</h3>
+      <h3 style="margin:0;color:#311b92;font-size:12pt;">🔍 فحص أي ورقة وإدخال بياناتها للجدول (للمدير)</h3>
       <button type="button" class="btn btn-red" style="padding:4px 10px;" onclick="closeOwnerManualToPdfModal()">✖ إغلاق</button>
     </div>
     <p style="margin:0 0 10px 0;font-size:8.8pt;color:#555;line-height:1.6;">
-      يجمع هذا الزر البيانات اليدوية الموجودة في الجدول مع ملف PDF تختاره، ويصدرهما في ملف PDF واحد جاهز للتحميل.
+      اختر صورة أي ورقة أو ملف PDF، وسيقوم النظام بفحصها واستخراج النصوص والبيانات وتوزيعها تلقائياً داخل صفوف وأعمدة الجدول.
     </p>
-    <div style="margin-bottom:12px;border:1.5px dashed #7e57c2;padding:12px;border-radius:8px;background:#f8f5ff;">
-      <label style="display:block;font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:6px;">اختر ملف PDF لدمج البيانات معه:</label>
-      <input type="file" id="ownerManualPdfFileInput" accept=".pdf" style="width:100%;font-size:9pt;">
+    <div style="margin-bottom:10px;border:1.5px dashed #7e57c2;padding:12px;border-radius:8px;background:#f8f5ff;">
+      <label style="display:block;font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:6px;">اختر صورة الورقة أو ملف PDF:</label>
+      <input type="file" id="ownerManualPdfFileInput" accept=".pdf,application/pdf,image/*" onchange="autoScanAndInsertSheetFile(this)" style="width:100%;font-size:9pt;">
     </div>
-    <div id="ownerManualPdfStatus" style="font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:10px;min-height:20px;"></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button type="button" class="btn" style="background:#311b92;color:#fff;padding:8px 18px;font-size:9.5pt;" onclick="mergeManualDataWithPdfAndExport()">⚙️ دمج وحفظ PDF</button>
+    <div id="ownerManualPdfStatus" style="font-size:8.8pt;font-weight:bold;color:#311b92;margin-bottom:10px;min-height:22px;"></div>
+    <textarea id="ownerSheetDataTextarea" rows="6" style="width:100%;padding:8px;border:1px solid #b39ddb;border-radius:6px;font-family:inherit;font-size:8.8pt;direction:rtl;" placeholder="سيظهر هنا النص المفحوص من الورقة، ويمكنك تعديله قبل الإدخال أو الضغط على (إدخال في الجدول)..."></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button type="button" class="btn" style="background:#311b92;color:#fff;padding:8px 18px;font-size:9.5pt;" onclick="mergeManualDataWithPdfAndExport()">📥 إدخال في الجدول</button>
     </div>
   </div>
 </div>
@@ -1135,7 +1137,7 @@
   </div>
 
   <button id="adminOwnerNavBtn" type="button" class="btn" style="background:#263238;color:#fff;display:none;" onclick="openAdminDashboardPage()">👑 إدارة</button>
-  <button id="ownerManualToPdfBtn" type="button" class="btn" style="background:#311b92;color:#fff;display:none;" onclick="openOwnerManualToPdfModal()" title="للمدير فقط: دمج البيانات اليدوية مع ملف PDF وحفظه كـ PDF">📥 إدخال يدوي لـ PDF</button>
+  <button id="ownerManualToPdfBtn" type="button" class="btn" style="background:#311b92;color:#fff;display:none;" onclick="openOwnerManualToPdfModal()" title="للمدير فقط: فحص أي ورقة وإدخال بياناتها إلى الجدول">📥 إدخال يدوي لـ PDF</button>
 
   <button class="btn btn-green" onclick="openExportChoiceModal()">📤 تصدير / حفظ (PDF / Excel)</button>
   <button type="button" class="btn btn-purple" onclick="openTemplatesModal()" title="استعراض صور الجداول وتنزيلها وإضافتها">📋 الجداول (210)</button>
@@ -1411,14 +1413,34 @@
     }
   }
 
+  function canUseOwnerManualPdf() {
+    if (typeof isOwnerAdminAuthenticated === "function") {
+      return Boolean(isOwnerAdminAuthenticated());
+    }
+    return false;
+  }
+
+  function updateOwnerManualPdfButtonVisibility() {
+    const btn = document.getElementById("ownerManualToPdfBtn");
+    const allowed = canUseOwnerManualPdf();
+    if (btn) {
+      btn.style.display = allowed ? "inline-flex" : "none";
+    }
+    if (!allowed) {
+      closeOwnerManualToPdfModal();
+    }
+  }
+
   function openOwnerManualToPdfModal() {
-    if (!isOwnerAdminAuthenticated()) {
+    if (!canUseOwnerManualPdf()) {
       alert("⛔ هذا الزر متاح للمدير فقط.");
       return;
     }
     const fileInput = document.getElementById("ownerManualPdfFileInput");
+    const textBox = document.getElementById("ownerSheetDataTextarea");
     const statusEl = document.getElementById("ownerManualPdfStatus");
     if (fileInput) fileInput.value = "";
+    if (textBox) textBox.value = "";
     if (statusEl) statusEl.textContent = "";
     const modal = document.getElementById("ownerManualToPdfModal");
     if (modal) modal.style.display = "flex";
@@ -1429,119 +1451,259 @@
     if (modal) modal.style.display = "none";
   }
 
-  function collectManualTableRecords() {
-    const records = [];
-    const tables = document.querySelectorAll(".dynamicTable");
-    tables.forEach(table => {
-      const headers = Array.from(table.querySelectorAll("thead th")).map(th => (th.innerText || th.textContent || "").trim());
-      table.querySelectorAll("tbody tr").forEach(row => {
-        const inputs = Array.from(row.querySelectorAll(".table-input"));
-        const pairs = [];
-        inputs.forEach((inp, idx) => {
-          const val = (inp.value || inp.getAttribute("value") || "").trim();
-          if (val) {
-            const colLabel = headers[idx + 1] || `حقل ${idx + 1}`;
-            pairs.push(`${colLabel}: ${val}`);
-          }
-        });
-        if (pairs.length > 0) {
-          records.push(pairs.join(" | "));
-        }
-      });
-    });
-    return records;
+  function preprocessSheetImageForOcr(img) {
+    const maxW = 1800;
+    const scale = Math.min(1.8, Math.max(1, maxW / (img.naturalWidth || 1200)));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round((img.naturalWidth || 1000) * scale);
+    canvas.height = Math.round((img.naturalHeight || 700) * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const boosted = gray > 145 ? 255 : Math.max(0, (gray - 60) * 1.4);
+      d[i] = d[i + 1] = d[i + 2] = boosted;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas.toDataURL("image/png");
   }
 
-  async function mergeManualDataWithPdfAndExport() {
-    if (!isOwnerAdminAuthenticated()) {
+  function loadImageElementFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function scanImageFileWithOcr(file, statusEl) {
+    if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") {
+      throw new Error("مكتبة التعرف على النصوص OCR غير متوفرة حالياً.");
+    }
+    const img = await loadImageElementFromFile(file);
+    const preparedDataUrl = preprocessSheetImageForOcr(img);
+
+    const result = await window.Tesseract.recognize(preparedDataUrl, "ara+eng", {
+      logger: (m) => {
+        if (statusEl && m && m.status === "recognizing text" && typeof m.progress === "number") {
+          statusEl.textContent = `⏳ جاري فحص الورقة وقراءة الكلام: ${Math.round(m.progress * 100)}%`;
+        }
+      }
+    });
+    return (result && result.data && result.data.text ? result.data.text : "").trim();
+  }
+
+  async function autoScanAndInsertSheetFile(inputEl) {
+    if (!canUseOwnerManualPdf()) {
       alert("⛔ هذا الإجراء متاح للمدير فقط.");
       return;
     }
-    const fileInput = document.getElementById("ownerManualPdfFileInput");
-    const statusEl = document.getElementById("ownerManualPdfStatus");
-    if (!fileInput || !fileInput.files || !fileInput.files[0]) {
-      alert("يرجى اختيار ملف PDF أولاً.");
-      return;
-    }
-    if (!window.jspdf || !window.jspdf.jsPDF || !window.pdfjsLib) {
-      alert("مكتبات PDF لم تكتمل بعد. تحقق من الاتصال بالإنترنت وأعد المحاولة.");
-      return;
-    }
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
 
-    const manualRecords = collectManualTableRecords();
-    if (manualRecords.length === 0) {
-      alert("لا توجد بيانات يدوية مدخلة في الجدول لدمجها.");
-      return;
-    }
+    const textBox = document.getElementById("ownerSheetDataTextarea");
+    const statusEl = document.getElementById("ownerManualPdfStatus");
 
     try {
-      if (statusEl) statusEl.textContent = "⏳ جاري قراءة ملف PDF ودمج البيانات اليدوية...";
-      const file = fileInput.files[0];
-      const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let extractedText = "";
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
 
-      const { jsPDF } = window.jspdf;
-      const outDoc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const pageW = outDoc.internal.pageSize.getWidth();
-      const pageH = outDoc.internal.pageSize.getHeight();
-      let hasPage = false;
-
-      for (let p = 1; p <= pdfDoc.numPages; p++) {
-        const page = await pdfDoc.getPage(p);
-        const viewport = page.getViewport({ scale: 1.5 });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d");
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
-        if (hasPage) outDoc.addPage("a4", "portrait");
-        const ratio = canvas.width / canvas.height;
-        let drawW = pageW - 20;
-        let drawH = drawW / ratio;
-        if (drawH > pageH - 20) {
-          drawH = pageH - 20;
-          drawW = drawH * ratio;
+      if (isPdf && window.pdfjsLib) {
+        if (statusEl) statusEl.textContent = "⏳ جاري فحص ملف PDF...";
+        const buf = await file.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const pagesText = [];
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          const page = await pdfDoc.getPage(p);
+          const content = await page.getTextContent();
+          const txt = content.items.map(it => it.str.trim()).filter(Boolean).join(" ");
+          if (txt) pagesText.push(txt);
         }
-        const x = (pageW - drawW) / 2;
-        const y = (pageH - drawH) / 2;
-        outDoc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", x, y, drawW, drawH);
-        hasPage = true;
+        extractedText = pagesText.join("\n").trim();
+
+        if (!extractedText && pdfDoc.numPages > 0) {
+          const page = await pdfDoc.getPage(1);
+          const vp = page.getViewport({ scale: 1.6 });
+          const c = document.createElement("canvas");
+          c.width = vp.width;
+          c.height = vp.height;
+          await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+          const blob = await new Promise(res => c.toBlob(res, "image/png"));
+          if (blob) extractedText = await scanImageFileWithOcr(blob, statusEl);
+        }
+      } else {
+        extractedText = await scanImageFileWithOcr(file, statusEl);
       }
 
-      const summaryCanvas = document.createElement("canvas");
-      summaryCanvas.width = 1240;
-      summaryCanvas.height = 1754;
-      const sCtx = summaryCanvas.getContext("2d");
-      sCtx.fillStyle = "#ffffff";
-      sCtx.fillRect(0, 0, summaryCanvas.width, summaryCanvas.height);
+      if (textBox) textBox.value = extractedText;
 
-      sCtx.fillStyle = "#311b92";
-      sCtx.fillRect(0, 0, summaryCanvas.width, 70);
-      sCtx.fillStyle = "#ffffff";
-      sCtx.font = "bold 28px Cairo, sans-serif";
-      sCtx.textAlign = "right";
-      sCtx.fillText("البيانات اليدوية المدمجة مع ملف PDF", summaryCanvas.width - 40, 45);
+      if (!extractedText) {
+        if (statusEl) statusEl.textContent = "⚠️ لم يتم التقاط نص واضح من الورقة؛ جرّب صورة أقرب وأوضح أو اكتب البيانات في المربع.";
+        return;
+      }
 
-      sCtx.fillStyle = "#111827";
-      sCtx.font = "bold 20px Cairo, sans-serif";
-      let curY = 115;
-      manualRecords.forEach((rec, idx) => {
-        const line = `${idx + 1}. ${rec}`;
-        sCtx.fillText(line.slice(0, 115), summaryCanvas.width - 40, curY);
-        curY += 34;
-        if (curY > summaryCanvas.height - 50) return;
-      });
-
-      if (hasPage) outDoc.addPage("a4", "portrait");
-      outDoc.addImage(summaryCanvas.toDataURL("image/jpeg", 0.92), "JPEG", 10, 10, pageW - 20, pageH - 20);
-      outDoc.save("merged_manual_pdf.pdf");
-
-      await recordUserActivityInFirestore("إدخال يدوي لـ PDF", `تم دمج ${manualRecords.length} سجل يدوي مع ملف PDF`);
-      if (statusEl) statusEl.textContent = "✅ تم إنشاء وحفظ ملف merged_manual_pdf.pdf بنجاح.";
+      if (statusEl) statusEl.textContent = "✅ تم فحص الورقة وجاري إدخال البيانات في الجدول...";
+      await mergeManualDataWithPdfAndExport();
     } catch (err) {
-      if (statusEl) statusEl.textContent = "❌ تعذر دمج الملف: " + (err.message || err);
+      if (statusEl) statusEl.textContent = "❌ تعذر فحص الورقة: " + (err && err.message ? err.message : err);
     }
+  }
+
+  function parseScannedLinesIntoRows(rawText) {
+    const lines = rawText
+      .split(/\r?\n/)
+      .map(l => l.replace(/[|│┃]+/g, " ").replace(/\s+/g, " ").trim())
+      .filter(l => l.length > 1);
+
+    const records = [];
+    lines.forEach(line => {
+      const colonParts = line.split(/[:：]/);
+      if (colonParts.length >= 2 && colonParts[0].trim().length <= 25) {
+        const keyLabel = colonParts[0].trim();
+        const val = colonParts.slice(1).join(":").trim();
+        if (val) {
+          records.push({ [`custom_${keyLabel}`]: { customLabel: keyLabel, value: val } });
+          return;
+        }
+      }
+
+      const phoneMatch = line.match(/(?:\+?967|0)?(7[01378]\d{7})/);
+      const phoneVal = phoneMatch ? phoneMatch[0] : "";
+      const idMatch = line.match(/\b\d{8,14}\b/);
+      const idVal = idMatch && idMatch[0] !== phoneVal ? idMatch[0] : "";
+      const dateMatch = line.match(/\b(?:19|20)\d{2}[\/\-]\d{1,2}[\/\-]\d{1,2}\b/);
+      const dateVal = dateMatch ? dateMatch[0] : "";
+
+      let cleanedLine = line;
+      if (phoneVal) cleanedLine = cleanedLine.replace(phoneVal, "").trim();
+      if (idVal) cleanedLine = cleanedLine.replace(idVal, "").trim();
+      if (dateVal) cleanedLine = cleanedLine.replace(dateVal, "").trim();
+
+      const rec = {};
+      if (cleanedLine) rec.name = cleanedLine;
+      if (idVal) rec.id_number = idVal;
+      if (phoneVal) rec.phone = phoneVal;
+      if (dateVal) rec.birth = dateVal;
+      if (Object.keys(rec).length > 0) records.push(rec);
+    });
+
+    return records;
+  }
+
+  function insertSingleRecordIntoTable(recordObj) {
+    let targetTable = null;
+    let targetRow = null;
+
+    if (typeof findEmptyRowAcrossAllTables === "function") {
+      const found = findEmptyRowAcrossAllTables();
+      if (found) {
+        targetTable = found.table;
+        targetRow = found.row;
+      }
+    }
+
+    if (!targetRow) {
+      if (typeof addNewPage === "function") {
+        const newPage = addNewPage();
+        targetTable = newPage.querySelector("table");
+        targetRow = targetTable ? targetTable.querySelector("tbody tr") : null;
+      } else {
+        targetTable = document.querySelector(".dynamicTable, table");
+        const tbody = targetTable ? targetTable.querySelector("tbody") : null;
+        if (tbody) {
+          targetRow = tbody.insertRow();
+          const colCount = targetTable.querySelectorAll("thead th").length - 1;
+          targetRow.insertCell().textContent = "-";
+          for (let i = 0; i < colCount; i++) {
+            const td = targetRow.insertCell();
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.className = "table-input";
+            td.appendChild(inp);
+          }
+        }
+      }
+    }
+
+    if (!targetTable || !targetRow) return false;
+
+    Object.keys(recordObj).forEach(key => {
+      if (key.startsWith("custom_")) {
+        const item = recordObj[key];
+        let colIdx = typeof findColumnIndexForField === "function"
+          ? findColumnIndexForField(targetTable, { label: item.customLabel, aliases: [item.customLabel] })
+          : -1;
+        if (colIdx === -1) colIdx = 1;
+        const inp = targetRow.cells[colIdx] && targetRow.cells[colIdx].querySelector(".table-input, input");
+        if (inp) {
+          const prev = (inp.value || "").trim();
+          inp.value = prev ? `${prev} - ${item.value}` : item.value;
+          inp.setAttribute("value", inp.value);
+        }
+      } else if (typeof FIELD_DEFINITIONS !== "undefined") {
+        const def = FIELD_DEFINITIONS.find(d => d.key === key);
+        if (!def) return;
+        let colIdx = typeof findColumnIndexForField === "function" ? findColumnIndexForField(targetTable, def) : -1;
+        if (colIdx === -1) colIdx = 1;
+        const inp = targetRow.cells[colIdx] && targetRow.cells[colIdx].querySelector(".table-input, input");
+        if (inp) {
+          inp.value = recordObj[key];
+          inp.setAttribute("value", recordObj[key]);
+        }
+      }
+    });
+
+    return true;
+  }
+
+  async function mergeManualDataWithPdfAndExport() {
+    if (!canUseOwnerManualPdf()) {
+      alert("⛔ هذا الإجراء متاح للمدير فقط.");
+      return;
+    }
+
+    const textBox = document.getElementById("ownerSheetDataTextarea");
+    const statusEl = document.getElementById("ownerManualPdfStatus");
+    const rawText = (textBox && textBox.value ? textBox.value : "").trim();
+
+    if (!rawText) {
+      alert("اختر صورة الورقة أو اكتب النص المراد إدخاله أولاً.");
+      return;
+    }
+
+    const parsedRecords = parseScannedLinesIntoRows(rawText);
+    let insertedCount = 0;
+    parsedRecords.forEach(rec => {
+      if (insertSingleRecordIntoTable(rec)) insertedCount++;
+    });
+
+    if (insertedCount === 0) {
+      alert("لم يتم العثور على سطور صالحة للإدخال.");
+      return;
+    }
+
+    if (typeof renumberAllRows === "function") renumberAllRows();
+    if (typeof rebindInputs === "function") rebindInputs();
+    if (typeof autoFitAllColumns === "function") autoFitAllColumns();
+    if (typeof updateSummaryStrip === "function") updateSummaryStrip();
+    if (typeof scheduleCloudSave === "function") scheduleCloudSave();
+    if (typeof recordUserActivityInFirestore === "function") {
+      try {
+        await recordUserActivityInFirestore("فحص ورقة وإدخالها", `تم فحص وإدخال ${insertedCount} سجل إلى الجدول`);
+      } catch (e) {}
+    }
+
+    if (statusEl) statusEl.textContent = `✅ تم إدخال (${insertedCount}) سجل في الجدول بنجاح.`;
+    closeOwnerManualToPdfModal();
   }
 
   const ROWS_PER_PAGE = 15;
@@ -2640,7 +2802,6 @@
   function syncAuthGateAndAdminUI() {
     const gate = document.getElementById("authGateOverlay");
     const adminBtn = document.getElementById("adminOwnerNavBtn");
-    const ownerManualPdfBtn = document.getElementById("ownerManualToPdfBtn");
     const adminView = document.getElementById("adminDashboardView");
     const signedIn = Boolean(getActiveUserEmail());
     const allowedAdmin = isOwnerAdminAuthenticated();
@@ -2651,11 +2812,8 @@
     if (adminBtn) {
       adminBtn.style.display = allowedAdmin ? "inline-flex" : "none";
     }
-    if (ownerManualPdfBtn) {
-      ownerManualPdfBtn.style.display = allowedAdmin ? "inline-flex" : "none";
-    }
+    updateOwnerManualPdfButtonVisibility();
     if (!allowedAdmin) {
-      closeOwnerManualToPdfModal();
       if (adminView && adminView.style.display === "block") {
         adminView.style.display = "none";
         document.getElementById("pagesWrapper").style.display = "block";
@@ -4815,103 +4973,177 @@
   async function openCommentsPage() {
     const lockedName = getLockedCommenterName();
     if (!lockedName) {
-      alert('يرجى تسجيل الدخول بحسابك أولاً لتتمكن من فتح صفحة التعليقات.');
+      alert('يرجى تسجيل الدخول أولاً ليتم اعتماد اسمك التلقائي في التعليقات.');
       return;
     }
-    document.getElementById('pagesWrapper').style.display = 'none';
-    document.getElementById('adminDashboardView').style.display = 'none';
-    document.getElementById('commentsPageView').style.display = 'block';
     const nameInput = document.getElementById('commentNameInput');
     if (nameInput) {
       nameInput.value = lockedName;
       nameInput.readOnly = true;
     }
+    document.getElementById('pagesWrapper').style.display = 'none';
+    document.getElementById('adminDashboardView').style.display = 'none';
+    document.getElementById('commentsPageView').style.display = 'block';
     updateAdminModeButton();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     await renderComments();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function closeCommentsPage() {
     document.getElementById('commentsPageView').style.display = 'none';
-    document.getElementById('adminDashboardView').style.display = 'none';
     document.getElementById('pagesWrapper').style.display = 'block';
   }
 
   async function loadCommentsFromCloud() {
     if (!firebaseDb) return [];
     try {
-      const snap = await firebaseDb.collection("comments").orderBy("created_at", "desc").get();
+      const snap = await firebaseDb.collection("comments").orderBy("created_at", "asc").get();
       return snap.docs.map(d => ({ docId: d.id, ...(d.data() || {}) }));
     } catch (e) {
       return [];
     }
   }
 
+  function canDeleteComment(comment) {
+    if (isAdminModeActive || isOwnerAdminAuthenticated()) return true;
+    const currentEmail = getActiveUserEmail().toLowerCase();
+    const commentEmail = (comment && comment.userEmail ? String(comment.userEmail) : "").trim().toLowerCase();
+    return Boolean(currentEmail && commentEmail && currentEmail === commentEmail);
+  }
+
+  async function renderComments() {
+    const listEl = document.getElementById('commentsListContainer');
+    const badgeEl = document.getElementById('commentsCountBadge');
+    if (!listEl) return;
+    listEl.innerHTML = `<p style="text-align:center;color:#65676b;padding:30px;">⏳ جاري تحميل التعليقات...</p>`;
+
+    const comments = await loadCommentsFromCloud();
+    if (badgeEl) {
+      badgeEl.textContent = `${comments.length} ${comments.length === 1 ? 'تعليق' : 'تعليق'}`;
+    }
+
+    listEl.innerHTML = '';
+    if (comments.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center;color:#65676b;padding:40px 10px;font-size:10.5pt;">لا توجد تعليقات بعد. كن أول من يكتب تعليقاً في الأسفل.</p>`;
+      return;
+    }
+
+    comments.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'fb-comment-row';
+
+      const displayName = (c.name && c.name.trim()) ? c.name.trim() : 'زائر';
+      const initial = displayName.charAt(0).toUpperCase();
+
+      const avatar = document.createElement('div');
+      avatar.style.cssText = 'width:38px;height:38px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12pt;flex-shrink:0;';
+      avatar.textContent = initial;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'fb-comment-bubble';
+
+      const meta = document.createElement('div');
+      meta.className = 'fb-comment-meta';
+
+      const authorSpan = document.createElement('span');
+      authorSpan.style.cssText = 'font-weight:900;font-size:9.8pt;color:#050505;';
+      authorSpan.textContent = displayName;
+
+      const rightMeta = document.createElement('div');
+      rightMeta.style.cssText = 'display:flex;align-items:center;gap:8px;';
+
+      const timeSpan = document.createElement('span');
+      timeSpan.style.cssText = 'font-size:8pt;color:#65676b;';
+      timeSpan.textContent = c.created_at ? new Date(c.created_at).toLocaleString('ar-YE') : '';
+      rightMeta.appendChild(timeSpan);
+
+      if (canDeleteComment(c)) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'fb-delete-btn';
+        delBtn.textContent = '🗑️ حذف';
+        delBtn.onclick = () => deleteCommentById(c.docId);
+        rightMeta.appendChild(delBtn);
+      }
+
+      meta.appendChild(authorSpan);
+      meta.appendChild(rightMeta);
+
+      const textDiv = document.createElement('div');
+      textDiv.style.cssText = 'font-size:10pt;color:#1c1e21;line-height:1.55;white-space:pre-wrap;word-break:break-word;';
+      textDiv.textContent = c.text || '';
+
+      bubble.appendChild(meta);
+      bubble.appendChild(textDiv);
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      listEl.appendChild(row);
+    });
+  }
+
   async function submitComment() {
     const lockedName = getLockedCommenterName();
-    const nameInput = document.getElementById('commentNameInput');
-    const textInput = document.getElementById('commentTextInput');
-    const email = getActiveUserEmail();
-
-    if (!lockedName || !email) {
+    if (!lockedName) {
       alert('يرجى تسجيل الدخول أولاً قبل نشر التعليق.');
       return;
     }
 
-    const name = lockedName;
-    if (nameInput) nameInput.value = lockedName;
+    const nameInput = document.getElementById('commentNameInput');
+    const textInput = document.getElementById('commentTextInput');
     const text = textInput.value.trim();
 
+    if (nameInput) {
+      nameInput.value = lockedName;
+      nameInput.readOnly = true;
+    }
+
     if (!text) {
-      alert('يرجى كتابة نص التعليق قبل النشر.');
+      alert('يرجى كتابة نص التعليق أولاً.');
       textInput.focus();
       return;
     }
 
-    if (containsOffensiveLanguage(name) || containsOffensiveLanguage(text)) {
-      alert('⛔ تم منع نشر التعليق لاحتوائه على ألفاظ أو عبارات مسيئة.');
+    if (containsOffensiveLanguage(text)) {
+      alert('⛔ تم رفض نشر التعليق لاحتوائه على ألفاظ غير لائقة أو مسيئة.');
       return;
     }
 
     if (!firebaseDb) {
-      alert('تعذر الاتصال بقاعدة البيانات السحابية.');
+      alert('تعذر الاتصال بقاعدة البيانات لنشر التعليق.');
       return;
     }
 
     const commentId = `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const newComment = {
-      id: commentId,
-      name: name,
-      userEmail: email,
-      userUid: (currentGoogleUser && currentGoogleUser.uid) || "",
-      text: text,
-      createdAt: new Date().toLocaleString('ar-YE'),
-      created_at: Date.now()
-    };
+    const userEmail = getActiveUserEmail();
 
     try {
-      await firebaseDb.collection("comments").doc(commentId).set(newComment);
-      await recordUserActivityInFirestore("نشر تعليق", `علق ${name}: ${text}`);
+      await firebaseDb.collection("comments").doc(commentId).set({
+        id: commentId,
+        name: lockedName,
+        text,
+        userEmail,
+        created_at: Date.now()
+      });
       textInput.value = '';
+      await recordUserActivityInFirestore("نشر تعليق", `تم نشر تعليق بواسطة ${lockedName}`);
       await renderComments();
+      if (document.getElementById("adminDashboardView").style.display === "block") {
+        await loadAdminDashboardData();
+      }
+      const listEl = document.getElementById('commentsListContainer');
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
     } catch (e) {
-      alert('تعذر نشر التعليق في السحابة.');
+      alert('تعذر حفظ التعليق في السحابة.');
     }
   }
 
-  async function deleteCommentByAdmin(docId) {
-    if (!isAdminModeActive && !isOwnerAdminAuthenticated()) {
-      alert('⛔ صلاحية الحذف متاحة للمدير فقط.');
-      return;
-    }
+  async function deleteCommentById(docId) {
     if (!firebaseDb || !docId) return;
-    if (!confirm('هل أنت متأكد من حذف هذا التعليق نهائياً؟')) return;
+    if (!confirm('هل تريد حذف هذا التعليق؟')) return;
     try {
       await firebaseDb.collection("comments").doc(docId).delete();
       await recordUserActivityInFirestore("حذف تعليق", `تم حذف التعليق ${docId}`);
-      if (document.getElementById("commentsPageView").style.display === "block") {
-        await renderComments();
-      }
+      await renderComments();
       if (document.getElementById("adminDashboardView").style.display === "block") {
         await loadAdminDashboardData();
       }
@@ -4920,51 +5152,14 @@
     }
   }
 
-  async function renderComments() {
-    const listContainer = document.getElementById('commentsListContainer');
-    const countBadge = document.getElementById('commentsCountBadge');
-    if (!listContainer) return;
-
-    listContainer.innerHTML = `<p style="text-align:center;color:#65676b;padding:40px 10px;font-size:10pt;">⏳ جاري تحميل التعليقات من السحابة...</p>`;
-    const comments = await loadCommentsFromCloud();
-
-    if (countBadge) {
-      countBadge.textContent = `${comments.length} ${comments.length === 1 ? 'تعليق' : 'تعليقات'}`;
-    }
-
-    if (comments.length === 0) {
-      listContainer.innerHTML = `<p style="text-align:center;color:#65676b;padding:40px 10px;font-size:10.5pt;">لا توجد تعليقات حتى الآن. كن أول من يكتب تعليقاً في الأسفل.</p>`;
+  async function deleteCommentByAdmin(docId) {
+    if (!isOwnerAdminAuthenticated()) {
+      alert("⛔ هذا الإجراء متاح للمدير فقط.");
       return;
     }
-
-    const canDeleteAny = isAdminModeActive || isOwnerAdminAuthenticated();
-
-    listContainer.innerHTML = comments.map(c => {
-      const safeName = (c.name || 'مستخدم').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const safeText = (c.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const safeTime = (c.createdAt || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const initial = safeName.trim().charAt(0) || 'م';
-      const deleteBtnHtml = canDeleteAny
-        ? `<button type="button" class="fb-delete-btn" onclick="deleteCommentByAdmin('${String(c.docId || c.id).replace(/'/g, "")}')">🗑️ حذف</button>`
-        : '';
-
-      return `
-        <div class="fb-comment-row">
-          <div style="width:38px;height:38px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12pt;flex-shrink:0;">${initial}</div>
-          <div class="fb-comment-bubble">
-            <div class="fb-comment-meta">
-              <div>
-                <strong style="font-size:9.8pt;color:#050505;">${safeName}</strong>
-                <span style="font-size:7.8pt;color:#65676b;margin-right:8px;">${safeTime}</span>
-              </div>
-              ${deleteBtnHtml}
-            </div>
-            <div style="font-size:10pt;color:#050505;line-height:1.55;white-space:pre-wrap;word-break:break-word;">${safeText}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
+    await deleteCommentById(docId);
   }
 </script>
+
 </body>
 </html>
